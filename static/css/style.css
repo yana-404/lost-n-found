@@ -1,0 +1,428 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #080C1A, #283E80);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 35px;
+    border-radius: 18px;
+    text-align: center;
+}
+
+.login-card h1 {
+    color: #17264F;
+    font-size: 28px;
+    margin-bottom: 25px;
+}
+
+.login-card h1 span {
+    color: #F4C542;
+}
+
+.subtitle {
+    font-size: 25px;
+    font-weight: bold;
+    color: #17264F;
+}
+
+.description {
+    color: #777;
+    margin: 10px 0 30px;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    color: #17264F;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5d9e2;
+    border-radius: 8px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: #283E80;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #17264F;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #283E80;
+}
+
+.register-link {
+    margin-top: 25px;
+    color: #777;
+    font-size: 14px;
+}
+
+.register-link a {
+    color: #283E80;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+
+
+/* =================================
+   LOGIN PAGE - DESAIN FIGMA
+================================= */
+
+body.login-page {
+    display: block;
+    min-height: 100vh;
+    padding: 20px;
+    background: #eeeeee;
+}
+
+/* WRAPPER */
+.login-page .login-wrapper {
+    width: 100%;
+    max-width: 1200px;
+    min-height: calc(100vh - 40px);
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 18px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER NAVY */
+.login-page .login-header {
+    height: 90px;
+    min-height: 90px;
+    background: #203f7b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 5px solid #f4c542;
+    padding: 10px 25px;
+}
+
+.login-page .login-header img {
+    width: 300px;
+    max-width: 80%;
+    height: 65px;
+    object-fit: contain;
+}
+
+/* BACKGROUND KAMPUS */
+.login-page .login-background {
+    flex: 1;
+    min-height: 550px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-image: url("../images/bg_login_register.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    padding: 35px 20px;
+}
+
+/* KOTAK LOGIN TRANSPARAN */
+.login-page .login-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 30px 25px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.login-page .login-card h2 {
+    color: #1d2c55;
+    font-size: 27px;
+    margin-bottom: 25px;
+}
+
+/* INPUT */
+.login-page .input-group {
+    margin-bottom: 15px;
+}
+
+.login-page .input-group input {
+    width: 100%;
+    height: 43px;
+    padding: 10px 13px;
+    border: 1px solid #aeb5c0;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.9);
+    color: #1d2c55;
+    font-size: 13px;
+    outline: none;
+}
+
+.login-page .input-group input:focus {
+    border-color: #203f7b;
+}
+
+/* REGISTER */
+.login-page .register-link {
+    margin: 18px 0;
+    color: #1d2c55;
+    font-size: 12px;
+}
+
+.login-page .register-link a {
+    color: #284b91;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+/* TOMBOL LOGIN */
+.login-page .login-card button {
+    width: 150px;
+    padding: 11px;
+    background: #203f7b;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-page .login-card button:hover {
+    background: #315797;
+}
+
+/* NOTIFIKASI */
+.login-page .login-flash {
+    padding: 10px;
+    margin-bottom: 15px;
+    background: rgba(255,235,235,0.95);
+    color: #a52c2c;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+
+    body.login-page {
+        padding: 10px;
+    }
+
+    .login-page .login-wrapper {
+        min-height: calc(100vh - 20px);
+    }
+
+    .login-page .login-header {
+        height: 75px;
+        min-height: 75px;
+    }
+
+    .login-page .login-header img {
+        width: 240px;
+    }
+
+    .login-page .login-background {
+        min-height: 500px;
+        background-position: center;
+    }
+
+    .login-page .login-card {
+        max-width: 340px;
+        padding: 25px 20px;
+    }
+}
+
+
+/* =================================
+   LOGIN FULL SCREEN
+================================= */
+
+body.login-page {
+    padding: 0;
+    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.login-page .login-wrapper {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    min-height: 100vh;
+    margin: 0;
+    border-radius: 0;
+}
+
+
+/* HEADER NAVY */
+.login-page .login-header {
+    height: 85px;
+    min-height: 85px;
+    padding: 8px 25px;
+}
+
+/* LOGO */
+.login-page .login-header img {
+    width: 280px;
+    max-width: 90%;
+    height: 65px;
+    object-fit: contain;
+}
+
+
+/* BACKGROUND MEMENUHI SISA LAYAR */
+.login-page .login-background {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 600px) {
+    .login-page .login-header {
+        height: 75px;
+        min-height: 75px;
+    }
+
+    .login-page .login-wrapper {
+        min-height: 100vh;
+        height: auto;
+    }
+
+    .login-page .login-header {
+        height: 85px;
+        min-height: 85px;
+    }
+
+    .login-page .login-header img {
+        width: 240px;
+        height: 60px;
+    }
+
+    .login-page .login-background {
+        min-height: calc(100vh - 85px);
+    }
+}
+
+
+/* =================================
+   FINAL ADJUSTMENT LOGIN
+================================= */
+
+/* HEADER DIPENDEKKAN */
+.login-page .login-header {
+    height: 65px;
+    min-height: 65px;
+    padding: 5px 20px;
+}
+
+/* LOGO TETAP SEPERTI SEBELUMNYA */
+.login-page .login-header img {
+    width: 280px;
+    height: 60px;
+    object-fit: contain;
+}
+
+/* KOTAK LOGIN DIPERKECIL */
+.login-page .login-card {
+    max-width: 330px;
+    padding: 22px 22px;
+    border-radius: 10px;
+}
+
+/* JUDUL */
+.login-page .login-card h2 {
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+/* INPUT */
+.login-page .input-group {
+    margin-bottom: 12px;
+}
+
+.login-page .input-group input {
+    height: 38px;
+    padding: 8px 11px;
+    font-size: 12px;
+}
+
+/* LINK REGISTER */
+.login-page .register-link {
+    margin: 14px 0;
+    font-size: 11px;
+}
+
+/* TOMBOL */
+.login-page .login-card button {
+    width: 135px;
+    padding: 9px;
+    font-size: 13px;
+}
+
+/* UKURAN LOGO HEADER SERAGAM */
+.header-logo {
+    width: 140px !important;
+    height: 55px !important;
+    max-width: 140px !important;
+    object-fit: contain !important;
+    display: block;
+}
+
+.header-logo-link {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+@media screen and (max-width: 700px) {
+    .header-logo {
+        width: 120px !important;
+        height: 50px !important;
+    }
+}

@@ -1,0 +1,2636 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan | Lost N Found</title>
+
+    <style>
+        /* =====================================
+           1. PENGATURAN DASAR
+        ===================================== */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1d2c55;
+        }
+
+
+        
+/* =====================================
+   HEADER UTAMA - SAMA DENGAN BERANDA
+===================================== */
+
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+
+            width: 100%;
+            height: 78px;
+            padding: 0 28px;
+
+            background: #203f78;
+            border-bottom: 5px solid #ffcc45;
+        }
+
+        .header-logo-link {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-logo {
+            width: 220px;
+            height: 65px;
+            object-fit: contain;
+            transform: translateY(-2px);
+        }
+
+        .header-search {
+            width: 100%;
+            max-width: 100%;
+            height: 48px;
+            padding: 0 20px 0 48px;
+            border: none;
+            border-radius: 30px;
+            outline: none;
+            background: #f1f1f1;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .header-search-wrapper {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            max-width: 45%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 19px;
+            pointer-events: none;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-left: auto;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .header-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+        }
+
+        .header-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0;
+            margin: 0;
+            border: none;
+            background: transparent;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .header-profile:hover {
+            opacity: 0.9;
+        }
+
+                .profile-name {
+                    margin: 0;
+                    font-size: 16px;
+                    font-weight: 700;
+                }
+
+
+        .profile-menu-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .notification-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .notification-button:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+
+        /* POSISI MENU PROFIL */
+        .profile-menu-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* MENU PROFIL TERSEMBUNYI */
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            min-width: 150px;
+            padding: 8px;
+            background: white;
+            border-radius: 9px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            z-index: 1100;
+        }
+
+        /* MENU MUNCUL SAAT DIKLIK */
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown a {
+            display: block;
+            padding: 10px;
+            color: #203f78;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .profile-dropdown a:hover {
+            background: #edf2fa;
+            border-radius: 6px;
+        }
+
+        /* =====================================
+           3. LAYOUT DAN SIDEBAR
+           SAMA DENGAN BERANDA
+        ===================================== */
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: calc(100vh - 78px);
+            margin-top: 78px;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 78px;
+            left: 0;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            width: 80px;
+            height: calc(100vh - 78px);
+            padding: 12px 9px 16px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: #eeeeee;
+            border-right: 2px solid #d5dbe5;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar.open {
+            width: 230px;
+        }
+
+        .menu-toggle {
+            flex: 0 0 auto;
+            margin: 0 0 16px;
+            padding: 9px;
+            border: none;
+            background: transparent;
+            color: #172b55;
+            font-size: 26px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+            gap: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 48px;
+            padding: 10px;
+            border-radius: 8px;
+            color: #172b55;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #cbdcf5;
+        }
+
+        .menu-icon {
+            min-width: 25px;
+            font-size: 22px;
+            text-align: center;
+        }
+
+        .menu-text {
+            display: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .sidebar.open .menu-text {
+            display: inline;
+        }
+
+        .sidebar-bottom {
+            flex: 0 0 auto;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 3px solid #1d376b;
+        }
+
+        /* =====================================
+           4. KONTEN UTAMA
+           SAMA DENGAN BERANDA
+        ===================================== */
+        .container {
+            flex: 1;
+            min-width: 0;
+            height: calc(100% - 24px);
+            margin: 12px 22px 12px 110px;
+            padding: 24px;
+            overflow: hidden;
+            background: white;
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: minmax(300px, 0.38fr) minmax(0, 0.62fr);
+            grid-template-rows: auto minmax(0, 1fr);
+            transition: margin-left 0.3s ease;
+        }
+
+        .app-layout:has(.sidebar.open) .container {
+            margin-left: 260px;
+        }
+
+        .page-heading {
+            grid-column: 1;
+            grid-row: 1;
+            min-width: 0;
+            flex: 0 0 auto;
+            margin: 0 0 14px;
+            padding-right: 12px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 6px;
+            font-size: 28px;
+            line-height: 1.2;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* =====================================
+           5. KOTAK CHAT UTAMA
+        ===================================== */
+        .chat-wrapper {
+            display: contents;
+        }
+
+        /* =====================================
+           6. PANEL KIRI - DAFTAR AKUN
+        ===================================== */
+        .chat-list-panel {
+            grid-column: 1;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+            background: white;
+            box-shadow: 7px 0 18px rgba(31, 50, 85, 0.07);
+        }
+
+        /* SEARCH DAN FILTER TETAP DI ATAS */
+        .contact-toolbar {
+            flex: 0 0 auto;
+            padding: 18px;
+            position: relative;
+            z-index: 1;
+            background: white;
+            border-bottom: none;
+            box-shadow: 0 7px 14px rgba(31, 50, 85, 0.06);
+        }
+
+        .chat-search {
+            display: block;
+            width: 100%;
+            height: 45px;
+            padding: 0 14px;
+            border: 1px solid #d5dce8;
+            border-radius: 9px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .chat-search:focus {
+            border-color: #203f78;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: 1px solid #d5dce8;
+            border-radius: 22px;
+            background: #f4f6fa;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: #203f78;
+            border-color: #203f78;
+            color: white;
+        }
+
+        .tab-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* HANYA DAFTAR AKUN YANG SCROLL */
+        .contact-list {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-bottom: 1px solid #edf0f5;
+            background: white;
+            color: #20365f;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .contact-item:hover,
+        .contact-item.active {
+            background: #eaf1fc;
+        }
+
+        .contact-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #dce6f8;
+            color: #163b78;
+            font-size: 19px;
+            font-weight: bold;
+            object-fit: cover;
+        }
+
+        .contact-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        
+        .contact-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .contact-name-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .contact-name {
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .contact-npm {
+            color: #718096;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .contact-last-message {
+            color: #718096;
+            font-size: 12px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .unread-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .contact-finished-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: #22c55e;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+        .contact-arrow {
+            color: #8a9ab2;
+            font-size: 17px;
+        }
+
+        .empty-contact {
+            padding: 35px 15px;
+            color: #718096;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* =====================================
+           7. PANEL KANAN - ROOM CHAT
+        ===================================== */
+        .chat-room-panel {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+
+            display: flex;
+            flex-direction: column;
+            position: relative;
+
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+            
+            border: 1px solid #e2e8f0;
+            border-left: 2px solid #A9BEDA;
+            border-radius: 0 12px 12px 0;
+            background: #f8fafc;
+        }
+
+        /* TAMPILAN AWAL */
+        .empty-state {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #718096;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 65px;
+            color: #163b78;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 8px;
+            color: #20365f;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        /* HEADER ROOM TETAP */
+        .chat-header {
+            display: none;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            padding: 8px 18px;
+            background: #dbeafe;
+
+            border-bottom: 2px solid #8FA9D1;
+            box-shadow: none;
+        }
+
+        .chat-header .contact-avatar {
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.2;
+        }
+
+        .chat-header small {
+            color: #64748b;
+            line-height: 1.2;
+        }
+
+        .chat-header-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .chat-header small {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .chat-header-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .chat-more {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: #203f78;
+            font-size: 25px;
+            font-weight: 700;
+            line-height: 1;
+            user-select: none;
+        }
+
+        /* HANYA ISI PESAN YANG SCROLL */
+        .chat-messages {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+        }
+
+        .bubble {
+            max-width: 72%;
+            padding: 11px 15px;
+            border-radius: 13px;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .bubble-left {
+            align-self: flex-start;
+            background: #e2e8f0;
+            color: #24364f;
+            border-bottom-left-radius: 3px;
+        }
+
+        .bubble-right {
+            align-self: flex-end;
+            background: #203f78;
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+
+        .message-time {
+            display: block;
+            margin-top: 5px;
+            font-size: 10px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        /* GARIS PEMISAH PESAN BARU */
+        .new-message-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            margin: 12px 0;
+            color: #203f78;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .new-message-divider::before,
+        .new-message-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #a9bed9;
+        }
+
+        .no-message {
+            margin: auto;
+            color: #8793a5;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .chat-error {
+            padding: 12px;
+            color: #b91c1c;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        /* INPUT CHAT TETAP DI BAWAH */
+        .chat-input-bar {
+            display: none;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 15px;
+            position: relative;
+            z-index: 1;
+            background: white;
+            border-top: none;
+            box-shadow: 0 -6px 14px rgba(31, 50, 85, 0.07);
+        }
+
+        .chat-input-bar input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 16px;
+            border: 1px solid #d5dce8;
+            border-radius: 25px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .chat-input-bar input:focus {
+            border-color: #203f78;
+        }
+
+        .btn-send {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border: none;
+            border-radius: 50%;
+            background: #203f78;
+            color: white;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+
+        /* KARTU LAPORAN DI RUANG CHAT */
+        .chat-report-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: #ffffff;
+            border-bottom: 1px solid #dce4ef;
+            flex: 0 0 auto;
+        }
+
+        .chat-report-card img {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #e2e8f0;
+        }
+
+        .chat-report-info {
+            min-width: 0;
+        }
+
+        .chat-report-info small {
+            color: #64748b;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .chat-report-info h4 {
+            margin: 4px 0;
+            color: #203f78;
+            font-size: 14px;
+        }
+
+        .chat-report-info p {
+            margin: 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+        
+        /* =====================================
+           8. SCROLLBAR
+        ===================================== */
+        .contact-list::-webkit-scrollbar,
+        .chat-messages::-webkit-scrollbar,
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .contact-list::-webkit-scrollbar-thumb,
+        .chat-messages::-webkit-scrollbar-thumb,
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #b8c5d8;
+            border-radius: 10px;
+        }
+
+        /* =====================================
+           9. RESPONSIVE
+        ===================================== */
+        @media (max-width: 1000px) {
+            .container {
+                grid-template-columns: minmax(270px, 0.38fr) minmax(0, 0.62fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .top-header {
+                gap: 10px;
+                padding: 0 12px;
+            }
+
+            .header-logo {
+                width: 140px;
+            }
+
+            .header-search {
+                display: none;
+            }
+
+            .header-right {
+                gap: 9px;
+                font-size: 13px;
+            }
+
+            .header-avatar {
+                width: 32px;
+                height: 32px;
+            }
+
+            .sidebar {
+                width: 64px;
+                padding-right: 6px;
+                padding-left: 6px;
+            }
+
+            .sidebar.open {
+                width: 200px;
+            }
+
+            .container {
+                display: flex;
+                flex-direction: column;
+                margin: 12px 12px 12px 76px;
+                padding: 16px;
+            }
+
+            .app-layout:has(.sidebar.open) .container {
+                margin-left: 212px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .chat-wrapper {
+                display: grid;
+                grid-template-columns: 1fr;
+                flex: 1;
+                min-height: 0;
+                border: 1px solid #dce2ed;
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            .chat-list-panel,
+            .chat-room-panel {
+                grid-column: 1;
+                grid-row: 1;
+                border: none;
+                border-radius: 0;
+            }
+
+            .chat-list-panel {
+                display: flex;
+            }
+
+            .chat-room-panel {
+                display: none;
+            }
+
+            .chat-wrapper.chat-open .chat-list-panel {
+                display: none;
+            }
+
+            .chat-wrapper.chat-open .chat-room-panel {
+                display: flex;
+            }
+
+            .bubble {
+                max-width: 88%;
+            }
+
+            .contact-toolbar {
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .header-logo {
+                width: 120px;
+            }
+        }
+    
+        
+
+/* =====================================
+   10. LAYOUT PESAN - MODEL WHATSAPP WEB
+===================================== */
+
+.container {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.38fr) minmax(0, 0.62fr);
+    grid-template-rows: auto minmax(0, 1fr);
+
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+
+    /* Hilangkan celah atas, kiri, dan kanan */
+    margin: 0 0 0 80px;
+    padding: 0;
+
+    overflow: hidden;
+    background: white;
+    border-radius: 0;
+}
+
+/* Saat sidebar dibuka */
+.app-layout:has(.sidebar.open) .container {
+    margin-left: 230px;
+}
+
+/* Judul halaman di kiri */
+.page-heading {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 22px 0 0 22px;
+}
+
+/* Wrapper chat */
+.chat-wrapper {
+    display: contents;
+}
+
+/* Panel kontak */
+.chat-list-panel {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    height: 100%;
+    border-radius: 0;
+}
+
+/* Room chat memenuhi seluruh sisi kanan */
+.chat-room-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+
+    margin: 0;
+    border-radius: 0;
+}
+
+/* Tablet */
+@media (max-width: 1000px) and (min-width: 701px) {
+    .container {
+        grid-template-columns: minmax(250px, 0.4fr) minmax(0, 0.6fr);
+    }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        margin: 0 0 0 64px;
+        padding: 12px;
+    }
+
+    .app-layout:has(.sidebar.open) .container {
+        margin-left: 200px;
+    }
+
+    .page-heading {
+        margin-bottom: 12px;
+        padding: 12px 0 0;
+    }
+
+    .chat-wrapper {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .chat-list-panel,
+    .chat-room-panel {
+        grid-column: 1;
+        grid-row: 1;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .chat-list-panel {
+        display: flex;
+    }
+
+    .chat-room-panel {
+        display: none;
+    }
+
+    .chat-wrapper.chat-open .chat-list-panel {
+        display: none;
+    }
+
+    .chat-wrapper.chat-open .chat-room-panel {
+        display: flex;
+    }
+}
+
+/* Hilangkan shadow di batas bawah judul Pesan */
+.page-heading {
+    border: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+/* Hilangkan shadow bagian atas panel kontak */
+.chat-list-panel {
+    border-top: none !important;
+    box-shadow: none !important;
+}
+
+/* Shadow bawah search dan filter tetap ada */
+.contact-toolbar {
+    box-shadow: 0 8px 12px -8px rgba(31, 50, 85, 0.18) !important;
+}
+
+/* NOTIFIKASI */
+.notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 18px;
+    height: 18px;
+    padding: 2px 5px;
+    border-radius: 20px;
+    background: #ef4444;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.notification-popup {
+    display: none;
+    position: absolute;
+    top: 85px;
+    right: 28px;
+    width: 350px;
+    max-width: calc(100vw - 24px);
+    max-height: 420px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #e0e5ed;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+    color: #1d2c55;
+    z-index: 3000;
+}
+
+.notification-popup.show {
+    display: block;
+}
+
+.notification-popup h3 {
+    margin: 0;
+    padding: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.notification-item {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-bottom: 1px solid #eee;
+    background: white;
+    color: #1d2c55;
+    text-align: left;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: #f1f5fb;
+}
+
+.notification-item.unread {
+    background: #edf4ff;
+}
+
+.notification-item p {
+    margin: 0 0 6px;
+    font-size: 13px;
+}
+
+.notification-item small {
+    color: #888;
+    font-size: 11px;
+}
+
+.notification-empty {
+    padding: 22px 15px;
+    color: #777;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* MENU OPSI CHAT */
+.chat-menu-container {
+    position: relative;
+    display: inline-block;
+}
+
+.chat-more {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    padding: 5px 12px;
+    color: inherit;
+}
+
+.chat-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    min-width: 170px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.chat-menu.show {
+    display: block;
+}
+
+.chat-menu button {
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    background: white;
+    text-align: left;
+    cursor: pointer;
+    color: #333;
+    font-size: 14px;
+}
+
+.chat-menu button:hover {
+    background: #f2f2f2;
+}
+
+
+/* POPUP PERCAKAPAN SELESAI */
+/* OVERLAY DAN EFEK BLUR */
+.finished-popup {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(35, 45, 60, 0.22);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    align-items: flex-end;
+    justify-content: center;
+}
+
+/* PANEL POPUP BAGIAN BAWAH */
+.finished-popup-content {
+    width: 100%;
+    height: 240px;
+    box-sizing: border-box;
+    padding: 60px 25px 30px;
+    background: white;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -5px 25px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+.finished-popup-content strong {
+    display: block;
+    color: #58bd7b;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.finished-popup-content p {
+    max-width: 500px;
+    margin: 0 auto 32px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.finished-popup-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.finished-popup-actions button {
+    min-width: 165px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 25px;
+    background: #61c47f;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* KHUSUS POPUP KONFIRMASI HAPUS */
+#deleteConfirmPopup .finished-popup-content {
+    padding-top: 45px;
+}
+
+#deleteConfirmPopup .finished-popup-content p {
+    margin-bottom: 20px;
+}
+
+.menu-icon img {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    display: block;
+}
+
+/* SAMAKAN HEADER DENGAN HALAMAN RIWAYAT */
+@media (max-width: 700px) {
+    .header-right {
+        gap: 9px;
+        font-size: 13px;
+    }
+
+    .notification-button {
+        width: 42px;
+        height: 42px;
+        font-size: 23px;
+    }
+
+    .header-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .header-profile {
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    .profile-name {
+        font-size: 13px;
+    }
+}
+
+    </style>
+</head>
+
+<body data-current-user-id="{{ session['user_id'] }}">
+<!-- =====================================
+     HEADER
+===================================== -->
+
+        <header class="top-header">
+
+            <!-- LOGO KIRI -->
+            <a href="{{ url_for('home') }}" class="header-logo-link">
+                <img
+                    src="{{ url_for('static', filename='images/logo_header.png') }}"
+                    class="header-logo"
+                    alt="Lost N Found UIB"
+                >
+            </a>
+
+            <!-- BAGIAN KANAN -->
+            <div class="header-right">
+
+            <button
+            class="notification-button"
+            id="notificationButton"
+            type="button"
+            aria-label="Notifikasi"
+        >
+            <span>🔔</span>
+            <span class="notification-badge" id="notificationBadge"
+                style="display:none;">0</span>
+        </button>
+
+        <div class="notification-popup" id="notificationPopup">
+            <h3>Notifikasi</h3>
+
+            <div id="notificationList">
+                <div class="notification-empty">
+                    Memuat notifikasi...
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-menu-wrapper">
+
+            <button
+                type="button"
+                class="header-profile"
+                id="profileMenuButton"
+                aria-expanded="false"
+            >
+                <img
+                    src="{% if current_avatar and current_avatar.startswith('http') %}{{ current_avatar }}{% else %}{{ url_for('static', filename='images/' ~ (current_avatar or 'avatar1.png')) }}{% endif %}"
+                    class="header-avatar"
+                    alt="Avatar"
+                >
+                
+
+                <b class="profile-name">{{ username|title }}</b>
+            </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+
+                <a href="{{ url_for('profil') }}">
+                    👤 Profil Saya
+                </a>
+
+                <a href="{{ url_for('logout') }}">
+                    ↪ Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================
+     LAYOUT UTAMA
+===================================== -->
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            ☰
+        </button>
+
+        
+        
+        <nav class="sidebar-menu">
+
+            <!-- BERANDA -->
+            <a href="{{ url_for('home') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/home_icon.png') }}" alt="Beranda">
+                </span>
+                <span class="menu-text">Beranda</span>
+            </a>
+
+            <!-- RIWAYAT -->
+            <a href="{{ url_for('riwayat') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/riwayat_icon.png') }}" alt="Riwayat">
+                </span>
+                <span class="menu-text">Riwayat</span>
+            </a>
+
+            <!-- PESAN -->
+            <a href="{{ url_for('pesan') }}" class="menu-item active">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/pesan_icon.png') }}" alt="Pesan">
+                </span>
+                <span class="menu-text">Pesan</span>
+            </a>
+
+            <!-- PROFIL -->
+            <a href="{{ url_for('profil') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/profil_icon.png') }}" alt="Profil">
+                </span>
+                <span class="menu-text">Profil</span>
+            </a>
+
+            <!-- BUAT LAPORAN -->
+            <a href="{{ url_for('buat_laporan') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/buat_laporan_icon.png') }}" alt="Buat Laporan">
+                </span>
+                <span class="menu-text">Buat Laporan</span>
+            </a>
+
+        </nav>
+
+
+        
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/keluar_icon.png') }}" alt="Logout">
+                </span>
+                <span class="menu-text">Log Out</span>
+            </a>
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================
+         KONTEN PESAN
+    ===================================== -->
+    <main class="container">
+
+        <div class="page-heading">
+            <h1>Pesan</h1>
+            <p>Diskusi terkait temuan atau kehilangan.</p>
+        </div>
+
+
+        <div class="chat-wrapper" id="chatWrapper"
+            data-selected-user-id="{{ selected_user_id or '' }}">
+
+            <!-- =================================
+                 PANEL KIRI - DAFTAR AKUN
+            ================================== -->
+            <section class="chat-list-panel">
+
+                <!-- SEARCH DAN FILTER -->
+                <div class="contact-toolbar">
+
+                    <input
+                        type="text"
+                        class="chat-search"
+                        id="searchUser"
+                        placeholder="Cari nama pengguna..."
+                    >
+
+                    <div class="filter-tabs">
+
+                        <button
+                            class="tab-btn active"
+                            type="button"
+                            id="allTab"
+                        >
+                            Semua
+                        </button>
+
+                        <button
+                            class="tab-btn"
+                            type="button"
+                            id="unreadTab"
+                        >
+                            Belum Dibaca
+                        </button>
+                    </div>
+                </div>
+
+
+                <!-- DAFTAR AKUN YANG BISA DI-SCROLL -->
+                <div class="contact-list" id="contactList">
+
+                    {% for user in users %}
+
+                    <button
+                        type="button"
+                        class="contact-item"
+                        data-user-id="{{ user.id }}"
+                        data-name="{{ user.username|lower }}"
+                        data-avatar-url="{{ user.avatar_url or '' }}"
+                        onclick="openChat(this)"
+                    >
+
+                        <div class="contact-avatar">
+                            {% if user.avatar_url %}
+                                <img
+                                    src="{% if user.avatar_url.startswith('http') %}{{ user.avatar_url }}{% else %}{{ url_for('static', filename='images/' ~ user.avatar_url) }}{% endif %}"
+                                    alt="Foto profil {{ user.username }}"
+                                    onerror="this.style.display='none'; this.parentElement.textContent='{{ user.username[:1]|upper }}';"
+                                >
+                            {% else %}
+                                {{ user.username[:1]|upper }}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="contact-info">
+
+                            <div class="contact-name-row">
+                                <span class="contact-name">
+                                    {{ user.username }}
+                                </span>
+
+                                <span class="contact-npm">
+                                    | NPM: {{ user.npm }}
+                                </span>
+
+                            </div>
+
+                            <div class="contact-last-message"
+                                id="lastMessage-{{ user.id }}">
+                                Belum ada pesan
+                            </div>
+
+                        </div>
+
+                        <span
+                                class="contact-finished-badge"
+                                id="finishedBadge-{{ user.id }}"
+                                style="display: none;"
+                            >
+                                ✓ Selesai
+                        </span>
+
+
+                        {% if unread_counts.get(user.id, 0) > 0 %}
+                            <span class="unread-badge">
+                                {{ unread_counts.get(user.id) }}
+                            </span>
+                        {% endif %}
+
+                        <span class="contact-arrow">❯</span>
+
+
+                    </button>
+
+                    {% else %}
+
+                    <div class="empty-contact">
+                        💬
+                        <p>Belum ada pengguna lain.</p>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 PANEL KANAN - ROOM CHAT
+            ================================== -->
+            <section class="chat-room-panel">
+
+                <!-- TAMPILAN AWAL -->
+                <div class="empty-state" id="emptyState">
+
+                    <div class="empty-state-icon">💬</div>
+
+                    <h3>Selamat Datang di Pesan</h3>
+
+                    <p>
+                        Pilih pengguna di sebelah kiri
+                        untuk memulai percakapan.
+                    </p>
+
+                </div>
+
+                <!-- HEADER CHAT -->
+                <div class="chat-header" id="chatHeader">
+
+                    <div class="contact-avatar" id="chatAvatar">
+                        👤
+                    </div>
+
+                    <div class="chat-header-info">
+                        <h3 id="chatUsername">Nama Pengguna</h3>
+                        <small id="chatNpm">NPM</small>
+                    </div>
+
+                    <div class="chat-menu-container">
+                        <button class="chat-more"
+                            id="chatMoreButton"
+                            type="button"
+                            title="Opsi lainnya">⋮</button>
+
+                        <div class="chat-menu" id="chatMenu">
+                            <button type="button" onclick="finishChat()">
+                                Obrolan selesai
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- INFORMASI LAPORAN YANG DIBAHAS -->
+                {% if chat_report %}
+                <div class="chat-report-card" id="chatReportCard">
+
+                    {% if chat_report.image_url %}
+                        <img
+                            src="{{ chat_report.image_url }}"
+                            alt="Foto laporan"
+                        >
+                    {% else %}
+                        <div class="chat-report-no-image">📦</div>
+                    {% endif %}
+
+                    <div class="chat-report-info">
+                        <small>LAPORAN YANG DIBAHAS</small>
+
+                        <h4>{{ chat_report.item_name }}</h4>
+
+                        <p>
+                            {{ chat_report.category|title }}
+                            ·
+                            {{ chat_report.location }}
+                        </p>
+                    </div>
+
+                </div>
+                {% endif %}
+
+                <!-- ISI PESAN -->
+                <div class="chat-messages" id="chatMessages"></div>
+
+
+                <!-- INPUT PESAN -->
+                <form class="chat-input-bar" id="chatForm">
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        maxlength="2000"
+                        placeholder="Ketik pesan..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="submit"
+                        class="btn-send"
+                        id="sendButton"
+                        aria-label="Kirim pesan"
+                    >
+                        ➤
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    const CURRENT_USER_ID = document.body.dataset.currentUserId;
+    let selectedUserId = null;
+
+    const chatWrapper = document.getElementById("chatWrapper");
+    const chatMessages = document.getElementById("chatMessages");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+
+
+    // =====================================
+    // SIDEBAR
+    // =====================================
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+
+    // =====================================
+    // PENCARIAN PENGGUNA
+    // =====================================
+    // =====================================
+// PENCARIAN DAN FILTER CHAT
+// =====================================
+
+const searchUser = document.getElementById("searchUser");
+const allTab = document.getElementById("allTab");
+const unreadTab = document.getElementById("unreadTab");
+
+let showUnreadOnly = false;
+
+function applyContactFilters() {
+    const keyword = searchUser.value.toLowerCase();
+
+    document.querySelectorAll(".contact-item").forEach(item => {
+        const name = item.dataset.name || "";
+
+        // Periksa apakah chat memiliki pesan belum dibaca
+        const hasUnread = item.querySelector(".unread-badge") !== null;
+
+        const matchesSearch = name.includes(keyword);
+        const matchesFilter = !showUnreadOnly || hasUnread;
+
+        item.style.display =
+            matchesSearch && matchesFilter ? "flex" : "none";
+    });
+}
+
+// Pencarian nama
+searchUser.addEventListener("input", applyContactFilters);
+
+// Tombol Semua
+allTab.addEventListener("click", function() {
+    showUnreadOnly = false;
+
+    allTab.classList.add("active");
+    unreadTab.classList.remove("active");
+
+    applyContactFilters();
+});
+
+// Tombol Belum Dibaca
+unreadTab.addEventListener("click", function() {
+    showUnreadOnly = true;
+
+    unreadTab.classList.add("active");
+    allTab.classList.remove("active");
+
+    applyContactFilters();
+});
+
+
+    // =====================================
+    // FORMAT WAKTU PESAN
+    // =====================================
+    function formatTime(value) {
+
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "";
+
+        return date.toLocaleString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+
+    // =====================================
+    // TAMPILKAN PESAN
+    // =====================================
+    
+    function renderMessages(messages) {
+
+        chatMessages.innerHTML = "";
+
+        if (!messages.length) {
+
+            const empty = document.createElement("div");
+
+            empty.className = "no-message";
+            empty.textContent =
+                "Belum ada pesan. Mulai percakapan sekarang.";
+
+            chatMessages.appendChild(empty);
+
+            return;
+        }
+
+        // Cari pesan masuk pertama yang belum dibaca
+        const firstUnreadIndex = messages.findIndex(message =>
+            Number(message.sender_id) !== Number(CURRENT_USER_ID) &&
+            message.is_read === false
+        );
+
+        messages.forEach((message, index) => {
+
+            // Tampilkan garis tepat sebelum pesan pertama yang belum dibaca
+            if (index === firstUnreadIndex) {
+
+                const divider = document.createElement("div");
+
+                divider.className = "new-message-divider";
+                divider.textContent = "Pesan Baru";
+
+                chatMessages.appendChild(divider);
+            }
+
+            const bubble = document.createElement("div");
+
+            bubble.className =
+                Number(message.sender_id) === Number(CURRENT_USER_ID)
+                    ? "bubble bubble-right"
+                    : "bubble bubble-left";
+
+            const content = document.createElement("div");
+            content.textContent = message.message;
+
+            const time = document.createElement("span");
+            time.className = "message-time";
+            time.textContent = formatTime(message.created_at);
+
+            bubble.appendChild(content);
+            bubble.appendChild(time);
+
+            chatMessages.appendChild(bubble);
+        });
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+
+
+    // =====================================
+    // BUKA CHAT
+    // =====================================
+    async function openChat(button) {
+
+        const userId = button.dataset.userId;
+
+        selectedUserId = userId;
+        checkConversationStatus(userId);
+
+        document.querySelectorAll(".contact-item").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        document.getElementById("emptyState").style.display = "none";
+        document.getElementById("chatHeader").style.display = "flex";
+        document.getElementById("chatMessages").style.display = "flex";
+        document.getElementById("chatForm").style.display = "flex";
+
+        document.getElementById("chatUsername").textContent =
+            button.querySelector(".contact-name").textContent.trim();
+
+        document.getElementById("chatNpm").textContent =
+            button.querySelector(".contact-npm").textContent.trim();
+
+        
+        // TAMPILKAN FOTO PROFIL DI HEADER CHAT
+        const avatarFile = button.dataset.avatarUrl || "";
+        const chatAvatar = document.getElementById("chatAvatar");
+
+        // Bersihkan foto sebelumnya
+        chatAvatar.replaceChildren();
+
+        if (avatarFile) {
+
+            const avatarImg = document.createElement("img");
+
+            avatarImg.src = (
+                avatarFile.startsWith("http") ||
+                avatarFile.startsWith("/")
+            )
+                ? avatarFile
+                : "/static/images/" + avatarFile;
+
+            avatarImg.alt = "Foto profil";
+
+            avatarImg.onerror = function () {
+                chatAvatar.textContent = "👤";
+            };
+
+            chatAvatar.appendChild(avatarImg);
+
+        } else {
+
+            chatAvatar.textContent = "👤";
+
+        }
+
+        chatWrapper.classList.add("chat-open");
+
+        chatMessages.innerHTML =
+            '<div class="no-message">Memuat percakapan...</div>';
+
+        try {
+
+            const response = await fetch(`/api/chat/${userId}`);
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Gagal mengambil pesan."
+                );
+            }
+
+            if (String(selectedUserId) !== String(userId)) return;
+            // Tandai pesan masuk sebagai sudah dibaca
+            await fetch(`/api/chat/${userId}/read`, {
+                method: "POST"
+            });
+            renderMessages(data.messages || []);
+
+        } catch (error) {
+
+            console.error("ERROR MEMBUKA CHAT:", error);
+
+            chatMessages.innerHTML = "";
+
+            const errorElement = document.createElement("div");
+
+            errorElement.className = "chat-error";
+            errorElement.textContent = error.message;
+
+            chatMessages.appendChild(errorElement);
+        }
+    }
+
+
+// =====================================
+// TAMPILKAN PESAN TERAKHIR DI DAFTAR CHAT
+// =====================================
+
+async function loadContactPreviews() {
+
+    const contacts = document.querySelectorAll(".contact-item");
+
+    contacts.forEach(async (button) => {
+
+        const userId = button.dataset.userId;
+
+        const preview = document.getElementById(
+            `lastMessage-${userId}`
+        );
+
+        if (!preview) return;
+
+        try {
+
+            const response = await fetch(`/api/chat/${userId}`);
+            const data = await response.json();
+
+            if (!response.ok || !data.success) return;
+
+            const messages = data.messages || [];
+
+            if (messages.length === 0) {
+                preview.textContent = "Belum ada pesan";
+                return;
+            }
+
+            // Cari pesan paling baru
+            const lastMessage = messages.reduce((latest, message) => {
+                return new Date(message.created_at) >
+                       new Date(latest.created_at)
+                    ? message
+                    : latest;
+            });
+
+            const isMine =
+                Number(lastMessage.sender_id) === Number(CURRENT_USER_ID);
+
+            preview.textContent = isMine
+                ? `Anda: ${lastMessage.message}`
+                : lastMessage.message;
+
+        } catch (error) {
+
+            console.error(
+                "Gagal mengambil pesan terakhir:",
+                error
+            );
+
+        }
+    });
+}
+
+    // =====================================
+    // BUKA CHAT OTOMATIS DARI URL
+    // =====================================
+    document.addEventListener("DOMContentLoaded", function() {
+        loadContactPreviews();
+        const selectedId = document.getElementById("chatWrapper").dataset.selectedUserId;
+
+        if (!selectedId) return;
+        
+        const contactButton = document.querySelector(
+            `.contact-item[data-user-id="${selectedId}"]`
+        );
+
+        if (contactButton) {
+            openChat(contactButton);
+        }
+    });
+
+
+    // =====================================
+    // KIRIM PESAN
+    // =====================================
+    document.getElementById("chatForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const message = messageInput.value.trim();
+
+            if (!message || !selectedUserId) return;
+
+            sendButton.disabled = true;
+
+            try {
+
+                const response = await fetch(
+                    `/api/chat/${selectedUserId}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            message: message
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Pesan gagal dikirim."
+                    );
+                }
+
+                messageInput.value = "";
+
+                const reloadResponse = await fetch(
+                    `/api/chat/${selectedUserId}`
+                );
+
+                const reloadData = await reloadResponse.json();
+
+                if (!reloadResponse.ok || !reloadData.success) {
+                    throw new Error(
+                        "Pesan tersimpan, tetapi gagal memuat ulang."
+                    );
+                }
+
+                renderMessages(reloadData.messages || []);
+
+            } catch (error) {
+
+                console.error("ERROR KIRIM PESAN:", error);
+                alert(error.message);
+
+            } finally {
+
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        });
+
+
+    // =====================================
+    // ENTER UNTUK KIRIM PESAN
+    // =====================================
+    messageInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+
+            document.getElementById("chatForm").requestSubmit();
+        }
+    });
+
+// =====================================
+// DROPDOWN PROFIL
+// =====================================
+
+const profileButton = document.getElementById("profileMenuButton");
+const profileDropdown = document.getElementById("profileDropdown");
+
+profileButton.addEventListener("click", function(event) {
+    event.stopPropagation();
+
+    profileDropdown.classList.toggle("show");
+
+    profileButton.setAttribute(
+        "aria-expanded",
+        profileDropdown.classList.contains("show")
+    );
+});
+
+// Tutup dropdown jika klik di luar menu
+document.addEventListener("click", function(event) {
+    if (!event.target.closest(".profile-menu-wrapper")) {
+        profileDropdown.classList.remove("show");
+        profileButton.setAttribute("aria-expanded", "false");
+    }
+});
+
+// =====================================
+// SISTEM NOTIFIKASI
+// =====================================
+
+const notificationButton =
+    document.getElementById("notificationButton");
+
+const notificationBadge =
+    document.getElementById("notificationBadge");
+
+const notificationPopup =
+    document.getElementById("notificationPopup");
+
+const notificationList =
+    document.getElementById("notificationList");
+
+
+// AMBIL NOTIFIKASI DARI DATABASE
+async function loadNotifications() {
+    try {
+        const response = await fetch("/api/notifikasi");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error("Gagal mengambil notifikasi");
+        }
+
+        // Tampilkan jumlah notifikasi belum dibaca
+        if (data.unread_count > 0) {
+            notificationBadge.textContent =
+                data.unread_count > 99 ? "99+" : data.unread_count;
+
+            notificationBadge.style.display = "block";
+        } else {
+            notificationBadge.style.display = "none";
+        }
+
+        notificationList.replaceChildren();
+
+        if (!data.notifications || data.notifications.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "notification-empty";
+            empty.textContent = "Belum ada notifikasi.";
+
+            notificationList.appendChild(empty);
+            return;
+        }
+
+        data.notifications.forEach(notif => {
+            const item = document.createElement("button");
+
+            item.type = "button";
+            item.className = "notification-item";
+
+            if (!notif.is_read) {
+                item.classList.add("unread");
+            }
+
+            const message = document.createElement("p");
+            message.textContent = notif.message;
+
+            const date = document.createElement("small");
+            date.textContent = new Date(
+                notif.created_at
+            ).toLocaleString("id-ID");
+
+            item.appendChild(message);
+            item.appendChild(date);
+
+            // AKSI SAAT NOTIFIKASI DIKLIK
+            item.addEventListener("click", async () => {
+
+                if (!notif.is_read) {
+                    try {
+                        const result = await fetch(
+                            `/api/notifikasi/${notif.id}/baca`,
+                            { method: "POST" }
+                        );
+
+                        if (!result.ok) {
+                            throw new Error("Gagal menandai notifikasi");
+                        }
+
+                    } catch (error) {
+                        console.error(error);
+                        alert("Notifikasi gagal diperbarui.");
+                        return;
+                    }
+                }
+
+                notificationPopup.classList.remove("show");
+
+                // NOTIFIKASI PESAN
+                if (
+                    notif.type === "new_message" ||
+                    notif.type === "first_response"
+                ) {
+                    window.location.href =
+                        `/pesan?user_id=${encodeURIComponent(notif.sender_id)}`;
+                    return;
+                }
+
+                // NOTIFIKASI LAPORAN BARU
+                if (notif.type === "new_report") {
+                    if (!notif.report_id) {
+                        alert("Data laporan tidak ditemukan.");
+                        return;
+                    }
+
+                    window.location.href =
+                        `{{ url_for('home') }}?report_id=${encodeURIComponent(notif.report_id)}`;
+                    return;
+                }
+
+                loadNotifications();
+            });
+
+            notificationList.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("ERROR NOTIFIKASI:", error);
+    }
+}
+
+
+// KLIK LONCENG
+notificationButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    notificationPopup.classList.toggle("show");
+
+    if (notificationPopup.classList.contains("show")) {
+        loadNotifications();
+    }
+});
+
+
+// TUTUP POPUP JIKA KLIK DI LUAR
+document.addEventListener("click", (event) => {
+    if (
+        !notificationPopup.contains(event.target) &&
+        !notificationButton.contains(event.target)
+    ) {
+        notificationPopup.classList.remove("show");
+    }
+});
+
+
+// MUAT NOTIFIKASI SAAT HALAMAN DIBUKA
+loadNotifications();
+
+// PERBARUI JUMLAH NOTIFIKASI SETIAP 15 DETIK
+setInterval(loadNotifications, 15000);
+
+
+// BUKA DAN TUTUP MENU CHAT
+const chatMoreButton = document.getElementById("chatMoreButton");
+const chatMenu = document.getElementById("chatMenu");
+
+chatMoreButton.addEventListener("click", function (event) {
+    event.stopPropagation();
+    chatMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function () {
+    chatMenu.classList.remove("show");
+});
+
+async function finishChat() {
+    if (!selectedUserId) {
+        alert("Pilih obrolan terlebih dahulu.");
+        return;
+    }
+
+    
+    try {
+        const response = await fetch(
+            `/api/conversation/${selectedUserId}/finish`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "Gagal menyelesaikan obrolan.");
+            return;
+        }
+
+        chatMenu.classList.remove("show");
+        chatMenu.classList.remove("show");
+        showFinishedPopup();
+        
+
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Terjadi kesalahan saat menyelesaikan obrolan.");
+    }
+}
+
+
+function showFinishedPopup(canReopen = true) {
+
+    let popup = document.getElementById("finishedPopup");
+
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "finishedPopup";
+        popup.className = "finished-popup";
+
+        document.querySelector(".chat-room-panel").appendChild(popup);
+    }
+
+    // Tombol buka kembali hanya untuk pihak yang menyelesaikan
+    const reopenButton = canReopen
+        ? `
+            <button onclick="reopenChat()">
+                Buka obrolan kembali
+            </button>
+        `
+        : "";
+
+    popup.innerHTML = `
+        <div class="finished-popup-content">
+            <strong>Obrolan telah selesai</strong>
+            <p>Obrolan ini telah diselesaikan.</p>
+
+            <div class="finished-popup-actions">
+                ${reopenButton}
+
+                <button onclick="deleteChat()">
+                    Hapus obrolan
+                </button>
+            </div>
+        </div>
+    `;
+
+    popup.style.display = "flex";
+}
+
+
+async function checkConversationStatus(userId) {
+
+    try {
+        const response = await fetch(
+            `/api/conversation/${userId}/status`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) return;
+
+        if (result.status === "finished") {
+
+            updateFinishedBadge(userId, "finished");
+
+            // Cek siapa yang menyelesaikan obrolan
+            const canReopen =
+                Number(result.ended_by) === Number(CURRENT_USER_ID);
+
+            showFinishedPopup(canReopen);
+
+        } else {
+
+            updateFinishedBadge(userId, "active");
+
+            const popup = document.getElementById("finishedPopup");
+
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+    } catch (error) {
+        console.error(
+            "Gagal memeriksa status chat:",
+            error
+        );
+    }
+}
+
+async function reopenChat() {
+    try {
+        const response = await fetch(
+            `/api/conversation/${selectedUserId}/reopen`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "Gagal membuka kembali obrolan.");
+            return;
+        }
+
+        const popup = document.getElementById("finishedPopup");
+
+        if (popup) {
+            popup.remove();
+        }
+
+
+    } catch (error) {
+        console.error(error);
+        alert("Terjadi kesalahan.");
+    }
+}
+
+function showDeleteConfirmation() {
+    const popup = document.createElement("div");
+
+    popup.id = "deleteConfirmPopup";
+    popup.className = "finished-popup";
+    popup.style.display = "flex";
+
+    popup.innerHTML = `
+        <div class="finished-popup-content">
+            <strong>Hapus obrolan?</strong>
+
+            <p>
+                Yakin ingin menghapus obrolan untuk kedua pihak?
+                Seluruh riwayat pesan akan ikut terhapus.
+            </p>
+
+            <div class="finished-popup-actions">
+                <button onclick="closeDeleteConfirmation()">
+                    Tidak, kembali
+                </button>
+
+                <button onclick="confirmDeleteChat()">
+                    Ya, hapus obrolan
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.querySelector(".chat-room-panel").appendChild(popup);
+}
+
+function closeDeleteConfirmation() {
+    document.getElementById("deleteConfirmPopup")?.remove();
+}
+
+async function confirmDeleteChat() {
+    closeDeleteConfirmation();
+
+    const userId = selectedUserId;
+
+    try {
+        const response = await fetch(
+            `/api/conversation/${userId}/delete`,
+            { method: "POST" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "Gagal menghapus obrolan.");
+            return;
+        }
+
+        document.getElementById("finishedPopup")?.remove();
+
+        location.reload();
+
+    } catch (error) {
+        console.error("ERROR HAPUS CHAT:", error);
+    }
+}
+
+async function deleteChat() {
+    if (!selectedUserId) return;
+
+    showDeleteConfirmation();
+    return;
+
+    try {
+        const response = await fetch(
+            `/api/conversation/${selectedUserId}/delete`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "Gagal menghapus obrolan.");
+            return;
+        }
+
+        const popup = document.getElementById("finishedPopup");
+
+        if (popup) {
+            popup.remove();
+        }
+
+        location.reload();
+
+    } catch (error) {
+        console.error("ERROR HAPUS CHAT:", error);
+        alert("Terjadi kesalahan saat menghapus obrolan.");
+    }
+}
+
+
+// =====================================
+// UPDATE KAPSUL OBROLAN SELESAI
+// =====================================
+
+function updateFinishedBadge(userId, status) {
+    const badge = document.getElementById(
+        `finishedBadge-${userId}`
+    );
+
+    if (!badge) return;
+
+    badge.style.display =
+        status === "finished" ? "inline-flex" : "none";
+}
+
+
+// =====================================
+// MUAT STATUS SEMUA KONTAK SAAT REFRESH
+// =====================================
+
+async function loadAllFinishedBadges() {
+    const contacts = document.querySelectorAll(".contact-item");
+
+    await Promise.all(
+        Array.from(contacts).map(async (button) => {
+            const userId = button.dataset.userId;
+
+            try {
+                const response = await fetch(
+                    `/api/conversation/${userId}/status`
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) return;
+
+                updateFinishedBadge(userId, result.status);
+
+            } catch (error) {
+                console.error(
+                    "Gagal memuat status obrolan:",
+                    error
+                );
+            }
+        })
+    );
+}
+
+loadAllFinishedBadges();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,786 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Avatar | Lost N Found</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1d2c55;
+        }
+
+        body { min-height: 100vh; }
+
+        /* HEADER SAMA DENGAN HALAMAN PROFIL */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+            height: 78px;
+            padding: 0 28px;
+            background: #203f78;
+            border-bottom: 5px solid #ffcc45;
+        }
+
+        .header-logo-link {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-logo {
+            width: 220px;
+            height: 65px;
+            object-fit: contain;
+            transform: translateY(-2px);
+        }
+
+        .header-search-wrapper {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            max-width: 45%;
+        }
+
+        .header-search {
+            width: 100%;
+            height: 48px;
+            padding: 0 20px 0 48px;
+            border: none;
+            border-radius: 30px;
+            outline: none;
+            background: #f1f1f1;
+            font-size: 15px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 19px;
+            pointer-events: none;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-left: auto;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .notification-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .notification-button:hover { background: rgba(255,255,255,0.12); }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 17px;
+            padding: 3px 5px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .notification-popup {
+            display: none;
+            position: absolute;
+            top: 85px;
+            right: 28px;
+            width: 350px;
+            max-width: calc(100vw - 24px);
+            max-height: 420px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e0e5ed;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+            color: #1d2c55;
+            z-index: 3000;
+        }
+
+        .notification-popup.show { display: block; }
+        .notification-popup h3 { margin: 0; padding: 16px; border-bottom: 1px solid #e5e7eb; }
+        .notification-item {
+            display: block; width: 100%; padding: 14px 16px;
+            border: none; border-bottom: 1px solid #eee;
+            background: white; color: #1d2c55; text-align: left; cursor: pointer;
+        }
+        .notification-item:hover { background: #f1f5fb; }
+        .notification-item.unread { background: #edf4ff; }
+        .notification-item p { margin: 0 0 6px; font-size: 13px; }
+        .notification-item small { color: #888; font-size: 11px; }
+        .notification-empty { padding: 22px 15px; color: #777; font-size: 13px; text-align: center; }
+
+        .profile-menu-wrapper { position: relative; display: flex; align-items: center; }
+        .header-profile {
+            display: flex; align-items: center; gap: 12px; padding: 0; margin: 0;
+            border: none; background: transparent; color: white; font: inherit;
+            cursor: pointer; text-decoration: none;
+        }
+        .header-profile:hover { opacity: 0.9; }
+        .header-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            object-fit: cover; background: white;
+        }
+        .profile-name { margin: 0; font-size: 16px; font-weight: 700; }
+        .profile-dropdown {
+            display: none; position: absolute; top: calc(100% + 12px); right: 0;
+            min-width: 150px; padding: 8px; background: white; border-radius: 9px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); z-index: 1100;
+        }
+        .profile-dropdown.show { display: block; }
+        .profile-dropdown a {
+            display: block; padding: 10px; color: #203f78;
+            text-decoration: none; font-size: 13px;
+        }
+        .profile-dropdown a:hover { background: #edf2fa; border-radius: 6px; }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 78px;
+            left: 0;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            width: 80px;
+            height: calc(100vh - 78px);
+            padding: 12px 9px 16px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #eeeeee;
+            border-right: 2px solid #d5dbe5;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar.open {
+            width: 230px;
+        }
+
+        .menu-toggle {
+            border: none;
+            background: transparent;
+            color: #172b55;
+            font-size: 27px;
+            cursor: pointer;
+            text-align: left;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 10px;
+            border-radius: 8px;
+            color: #172b55;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #cbdcf5;
+        }
+
+        .menu-icon {
+            min-width: 25px;
+            text-align: center;
+            font-size: 23px;
+        }
+
+        .menu-text {
+            display: none;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .sidebar.open .menu-text {
+            display: inline;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 3px solid #1d376b;
+            padding-top: 15px;
+        }
+
+        /* KONTEN */
+        .container {
+            min-width: 0;
+            margin-left: 80px;
+            margin-top: 78px;
+            padding: 10px 32px 28px;
+            transition: margin-left .3s ease;
+        }
+
+        body:has(.sidebar.open) .container { margin-left: 230px; }
+
+        .header { display: none; }
+
+        .header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        .header a {
+            color: #1d2c55;
+            text-decoration: none;
+        }
+
+        .avatar-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            min-height: 650px;
+        }
+
+        .avatar-card h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #1d2c55;
+        }
+        .profile-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .profile-preview img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .avatar-title {
+            margin: 25px 0 15px;
+        }
+
+        /* PILIHAN AVATAR */
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 75px);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .avatar-option {
+            position: relative;
+            width: 75px;
+            height: 75px;
+            padding: 0;
+            border: 3px solid transparent;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .avatar-option img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar-option.selected {
+            border-color: #1d2c55;
+            box-shadow: 0 0 0 3px #dce6f8;
+        }
+
+        .checkmark {
+            display: none;
+            position: absolute;
+            right: -5px;
+            bottom: -4px;
+            width: 23px;
+            height: 23px;
+            border-radius: 50%;
+            background: #1d2c55;
+            color: white;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .avatar-option.selected .checkmark {
+            display: flex;
+        }
+
+        /* UPLOAD */
+        .upload-title {
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .upload-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 7px;
+            background: #eeeeee;
+            color: #555;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .upload-button:hover {
+            background: #dce6f8;
+        }
+
+        .file-name {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .save-button {
+            display: block;
+            margin-top: 30px;
+            padding: 11px 35px;
+            border: none;
+            border-radius: 20px;
+            background: #1d2c55;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background: #304879;
+        }
+
+        .flash-message {
+            padding: 12px 15px;
+            background: #e5f5e9;
+            color: #216b39;
+            border-radius: 7px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 700px) {
+            .top-header { gap: 10px; padding: 0 12px; }
+            .header-logo { width: 140px; }
+            .header-search-wrapper { display: none; }
+            .header-right { gap: 9px; font-size: 13px; }
+            .header-avatar { width: 32px; height: 32px; }
+            .sidebar { width: 64px; }
+            .sidebar.open { width: 200px; }
+            .container { margin-left: 64px; padding: 10px 12px 20px; }
+            body:has(.sidebar.open) .container { margin-left: 200px; }
+            .avatar-card { padding: 20px; }
+            .avatar-grid { grid-template-columns: repeat(4, 65px); gap: 12px; }
+            .avatar-option { width: 65px; height: 65px; }
+            .notification-popup { right: 12px; top: 84px; width: 320px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER SAMA DENGAN HALAMAN PROFIL -->
+<header class="top-header">
+    <a href="{{ url_for('home') }}" class="header-logo-link">
+        <img src="{{ url_for('static', filename='images/logo_header.png') }}"
+             class="header-logo" alt="Lost N Found UIB">
+    </a>
+
+    <div class="header-search-wrapper">
+        <span class="search-icon">⌕</span>
+        <input type="search" class="header-search" id="globalSearch"
+               placeholder="Cari laporan..." aria-label="Cari laporan">
+    </div>
+
+    <div class="header-right">
+        <button class="notification-button" id="notificationButton"
+                type="button" aria-label="Notifikasi">
+            <span>🔔</span>
+            <span class="notification-badge" id="notificationBadge"
+                  style="display:none;">0</span>
+        </button>
+
+        <div class="notification-popup" id="notificationPopup">
+            <h3>Notifikasi</h3>
+            <div id="notificationList">
+                <div class="notification-empty">Memuat notifikasi...</div>
+            </div>
+        </div>
+
+        <div class="profile-menu-wrapper">
+            <button type="button" class="header-profile" id="profileMenuButton"
+                    aria-expanded="false">
+                <img
+                    src="{% if avatar_sekarang and avatar_sekarang.startswith('http') %}{{ avatar_sekarang }}{% elif avatar_sekarang %}{{ url_for('static', filename='images/' + avatar_sekarang) }}{% else %}{{ url_for('static', filename='images/avatar1.png') }}{% endif %}"
+                    class="header-avatar"
+                    alt="Avatar"
+                >
+                <b class="profile-name">{{ username|title }}</b>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown">
+                <a href="{{ url_for('profil') }}">👤 Profil Saya</a>
+                <a href="{{ url_for('logout') }}">↪ Logout</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar-menu">
+
+        <a href="{{ url_for('home') }}" class="menu-item">
+            <span class="menu-icon">⌂</span>
+            <span class="menu-text">Beranda</span>
+        </a>
+
+        <a href="{{ url_for('riwayat') }}" class="menu-item">
+            <span class="menu-icon">◷</span>
+            <span class="menu-text">Riwayat</span>
+        </a>
+
+        <a href="{{ url_for('pesan') }}" class="menu-item">
+            <span class="menu-icon">▢</span>
+            <span class="menu-text">Pesan</span>
+        </a>
+
+        <a href="{{ url_for('profil') }}" class="menu-item active">
+            <span class="menu-icon">♙</span>
+            <span class="menu-text">Profil</span>
+        </a>
+
+        <a href="{{ url_for('buat_laporan') }}" class="menu-item">
+            <span class="menu-icon">⊕</span>
+            <span class="menu-text">Buat Laporan</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('logout') }}" class="menu-item">
+            <span class="menu-icon">⇥</span>
+            <span class="menu-text">Log Out</span>
+        </a>
+    </div>
+
+</div>
+
+<!-- KONTEN -->
+<div class="container">
+
+    <div class="avatar-card">
+
+        <h2>Profil</h2>
+        <p>Profil Mahasiswa berisi data pribadi pengguna Lost N Found.</p>
+
+        <div class="profile-preview">
+
+            {% if avatar_sekarang %}
+                <img
+                    id="previewAvatar"
+                    src="{% if avatar_sekarang.startswith('http') %}{{ avatar_sekarang }}{% else %}{{ url_for('static', filename='images/' + avatar_sekarang) }}{% endif %}"
+                    alt="Avatar"
+                >
+            {% else %}
+                <img
+                    id="previewAvatar"
+                    src="{{ url_for('static', filename='images/avatar1.png') }}"
+                    alt="Avatar"
+                >
+            {% endif %}
+
+            <h3>{{ username }}</h3>
+
+        </div>
+
+        <h3 class="avatar-title">Avatar:</h3>
+
+        <form method="POST" enctype="multipart/form-data" id="avatarForm">
+
+            <div class="avatar-grid">
+
+                {% for avatar in daftar_avatar %}
+
+                <button
+                    type="button"
+                    class="avatar-option {% if avatar_sekarang == avatar %}selected{% endif %}"
+                    data-avatar="{{ avatar }}"
+                    onclick="selectAvatar(this)"
+                >
+
+                    <img
+                        src="{{ url_for('static', filename='images/' + avatar) }}"
+                        alt="Avatar"
+                    >
+
+                    <span class="checkmark">✓</span>
+
+                </button>
+
+                {% endfor %}
+
+            </div>
+
+            <input
+                type="hidden"
+                name="avatar"
+                id="selectedAvatar"
+                value="{{ avatar_sekarang or 'avatar1.png' }}"
+            >
+
+            <p class="upload-title">Upload dari perangkat:</p>
+
+            <label class="upload-button" for="uploadPhoto">
+                <span>◉</span>
+                <span>Pilih foto sendiri</span>
+            </label>
+
+            <input
+                type="file"
+                id="uploadPhoto"
+                name="photo"
+                accept="image/*"
+                hidden
+            >
+
+            <p class="file-name" id="fileName"></p>
+
+            <button type="submit" class="save-button">
+                Simpan
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+// Dropdown akun
+const profileButton = document.getElementById("profileMenuButton");
+const profileDropdown = document.getElementById("profileDropdown");
+profileButton.addEventListener("click", function(event) {
+    event.stopPropagation();
+    profileDropdown.classList.toggle("show");
+    profileButton.setAttribute("aria-expanded", profileDropdown.classList.contains("show"));
+});
+
+const notificationButton = document.getElementById("notificationButton");
+const notificationBadge = document.getElementById("notificationBadge");
+const notificationPopup = document.getElementById("notificationPopup");
+const notificationList = document.getElementById("notificationList");
+
+document.addEventListener("click", function(event) {
+    if (!event.target.closest(".profile-menu-wrapper")) {
+        profileDropdown.classList.remove("show");
+        profileButton.setAttribute("aria-expanded", "false");
+    }
+    if (!notificationPopup.contains(event.target) && !notificationButton.contains(event.target)) {
+        notificationPopup.classList.remove("show");
+    }
+});
+
+async function loadNotifications() {
+    try {
+        const response = await fetch("/api/notifikasi");
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error("Gagal mengambil notifikasi");
+
+        if (data.unread_count > 0) {
+            notificationBadge.textContent = data.unread_count > 99 ? "99+" : data.unread_count;
+            notificationBadge.style.display = "block";
+        } else {
+            notificationBadge.style.display = "none";
+        }
+
+        notificationList.replaceChildren();
+        if (!data.notifications || data.notifications.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "notification-empty";
+            empty.textContent = "Belum ada notifikasi.";
+            notificationList.appendChild(empty);
+            return;
+        }
+
+        data.notifications.forEach(notif => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "notification-item";
+            if (!notif.is_read) item.classList.add("unread");
+
+            const message = document.createElement("p");
+            message.textContent = notif.message;
+            const date = document.createElement("small");
+            date.textContent = new Date(notif.created_at).toLocaleString("id-ID");
+            item.append(message, date);
+
+            item.addEventListener("click", async () => {
+                if (!notif.is_read) {
+                    try {
+                        const result = await fetch(`/api/notifikasi/${notif.id}/baca`, { method: "POST" });
+                        if (!result.ok) throw new Error("Gagal menandai notifikasi");
+                    } catch (error) {
+                        console.error(error);
+                        alert("Notifikasi gagal diperbarui.");
+                        return;
+                    }
+                }
+
+                notificationPopup.classList.remove("show");
+                if (notif.type === "new_message" || notif.type === "first_response") {
+                    window.location.href = `/pesan?user_id=${encodeURIComponent(notif.sender_id)}`;
+                    return;
+                }
+                if (notif.type === "new_report") {
+                    if (!notif.report_id) { alert("Data laporan tidak ditemukan."); return; }
+                    window.location.href = `{{ url_for('home') }}?report_id=${encodeURIComponent(notif.report_id)}`;
+                    return;
+                }
+                loadNotifications();
+            });
+            notificationList.appendChild(item);
+        });
+    } catch (error) {
+        console.error("ERROR NOTIFIKASI:", error);
+    }
+}
+
+notificationButton.addEventListener("click", function(event) {
+    event.stopPropagation();
+    notificationPopup.classList.toggle("show");
+    if (notificationPopup.classList.contains("show")) loadNotifications();
+});
+
+loadNotifications();
+setInterval(loadNotifications, 15000);
+
+// Search header
+const globalSearch = document.getElementById("globalSearch");
+globalSearch.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && this.value.trim()) {
+        window.location.href = `{{ url_for('home') }}?q=${encodeURIComponent(this.value.trim())}`;
+    }
+});
+
+
+function toggleSidebar() {
+    document.getElementById("sidebar")
+        .classList.toggle("open");
+}
+
+// Memilih avatar bawaan
+function selectAvatar(button) {
+
+    document.querySelectorAll(".avatar-option").forEach(item => {
+        item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    document.getElementById("selectedAvatar").value =
+        button.dataset.avatar;
+
+    document.getElementById("previewAvatar").src =
+        button.querySelector("img").src;
+
+    document.getElementById("uploadPhoto").value = "";
+    document.getElementById("fileName").textContent = "";
+}
+
+// Preview foto dari perangkat
+document.getElementById("uploadPhoto").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("File harus berupa gambar!");
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Ukuran gambar maksimal 5 MB!");
+        this.value = "";
+        return;
+    }
+
+    document.getElementById("fileName").textContent = file.name;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+        document.getElementById("previewAvatar").src =
+            event.target.result;
+
+        document.querySelectorAll(".avatar-option").forEach(item => {
+            item.classList.remove("selected");
+        });
+
+        document.getElementById("selectedAvatar").value = "";
+
+    };
+
+    reader.readAsDataURL(file);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Lost N Found</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* REGISTER PAGE */
+        body.register-page {
+            display: block;
+            padding: 0;
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .register-page .register-wrapper {
+            width: 100%;
+            height: 100vh;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .register-page .register-header {
+            height: 65px;
+            min-height: 65px;
+            padding: 5px 20px;
+            background: #203f7b;
+            border-bottom: 5px solid #f4c542;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .register-page .register-header img {
+            width: 280px;
+            height: 60px;
+            max-width: 90%;
+            object-fit: contain;
+        }
+
+        /* BACKGROUND */
+        .register-page .register-background {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image: url("{{ url_for('static', filename='images/bg_login_register.jpeg') }}");
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* REGISTER CARD */
+        .register-page .register-card {
+            width: 100%;
+            max-width: 370px;
+            padding: 22px 25px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.80);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .register-page .register-card h2 {
+            color: #1d2c55;
+            font-size: 24px;
+            margin: 0 0 5px;
+        }
+
+        .register-page .subtitle {
+            color: #1d2c55;
+            font-size: 13px;
+            margin: 0 0 18px;
+        }
+
+        /* INPUT */
+        .register-page .input-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .register-page .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #1d2c55;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .register-page .input-group input {
+            width: 100%;
+            height: 38px;
+            padding: 8px 11px;
+            border: 1px solid #aeb5c0;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.95);
+            color: #1d2c55;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .register-page .input-group input:focus {
+            border-color: #203f7b;
+        }
+
+        /* BUTTON */
+        .register-page .register-card button {
+            width: 140px;
+            padding: 10px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 7px;
+            background: #203f7b;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .register-page .register-card button:hover {
+            background: #315797;
+        }
+
+        /* LINK LOGIN */
+        .register-page .register-link {
+            margin: 15px 0 22px;
+            color: #1d2c55;
+            font-size: 12px;
+        }
+
+        .register-page .register-link a {
+            color: #284b91;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* NOTIFIKASI */
+        .register-page .register-flash {
+            padding: 9px;
+            margin-bottom: 12px;
+            background: rgba(255,235,235,0.95);
+            color: #a52c2c;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        /* MOBILE */
+        @media (max-width: 600px) {
+            body.register-page {
+                height: auto;
+                min-height: 100vh;
+                overflow: auto;
+            }
+
+            .register-page .register-wrapper {
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .register-page .register-header {
+                height: 75px;
+                min-height: 75px;
+            }
+
+            .register-page .register-header img {
+                width: 240px;
+                height: 60px;
+            }
+
+            .register-page .register-background {
+                min-height: calc(100vh - 75px);
+                padding: 20px 12px;
+            }
+
+            .register-page .register-card {
+                max-width: 340px;
+            }
+        }
+    </style>
+</head>
+
+<body class="register-page">
+
+    <div class="register-wrapper">
+
+        <!-- HEADER -->
+        <header class="register-header">
+            <img
+                src="{{ url_for('static', filename='images/logo_header.png') }}"
+                alt="UIB Lost N Found"
+            >
+        </header>
+
+        <!-- BACKGROUND -->
+        <main class="register-background">
+
+            <div class="register-card">
+
+                <h2>Register</h2>
+                <p class="subtitle">Silakan buat akun kamu</p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% for message in messages %}
+                        <p class="register-flash">{{ message }}</p>
+                    {% endfor %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('register') }}">
+
+                    <div class="input-group">
+                        <label>NPM</label>
+                        <input
+                            type="text"
+                            name="npm"
+                            placeholder="Masukkan NPM"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input
+                            type="text"
+                            name="username"
+                            placeholder="Buat username"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Buat password"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label>Konfirmasi Password</label>
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            placeholder="Ulangi password"
+                            required
+                        >
+                    </div>
+
+                    <p class="register-link">
+                        Sudah punya akun?
+                        <a href="{{ url_for('login') }}">Login sekarang</a>
+                    </p>
+
+                    <button type="submit">REGISTER</button>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat | Lost N Found</title>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/responsive.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1d2c55;
+        }
+
+        /* HEADER UTAMA */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+            height: 78px;
+            padding: 0 28px;
+            background: #203f78;
+            border-bottom: 5px solid #ffcc45;
+            overflow: visible;
+        }
+
+        .header-logo {
+            width: 220px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .header-search-wrapper {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            max-width: 45%;
+        }
+
+        .header-search {
+            width: 100%;
+            height: 48px;
+            padding: 0 20px 0 48px;
+            border: none;
+            border-radius: 30px;
+            outline: none;
+            background: #f1f1f1;
+            font-size: 15px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 46%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 24px;
+            pointer-events: none;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .header-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+        }
+
+        .header-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .profile-menu-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 15px);
+            right: 0;
+            width: 180px;
+            padding: 7px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.18);
+            z-index: 4000;
+        }
+
+        .profile-dropdown.show { display: block; }
+
+        .profile-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 7px;
+            color: #203f78;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .profile-dropdown-item:hover { background: #edf3fc; }
+        .profile-dropdown-item.logout-item { color: #dc3545; }
+
+        .notification-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .notification-button:hover { background: rgba(255,255,255,.12); }
+
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            min-width: 18px;
+            height: 18px;
+            padding: 2px 5px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .notification-popup {
+            display: none;
+            position: absolute;
+            top: 85px;
+            right: 28px;
+            width: 350px;
+            max-width: calc(100vw - 24px);
+            max-height: 420px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e0e5ed;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.18);
+            color: #1d2c55;
+            z-index: 3000;
+        }
+
+        .notification-popup.show { display: block; }
+
+        .notification-popup h3 {
+            margin: 0;
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 17px;
+        }
+
+        .notification-item {
+            display: block;
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-bottom: 1px solid #eee;
+            background: white;
+            color: #1d2c55;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .notification-item:hover { background: #f1f5fb; }
+        .notification-item.unread { background: #edf4ff; }
+        .notification-item p { margin: 0 0 6px; font-size: 13px; line-height: 1.5; }
+        .notification-item small { color: #888; font-size: 11px; }
+        .notification-empty { padding: 22px 15px; color: #777; font-size: 13px; text-align: center; }
+
+        /* LAYOUT DAN SIDEBAR */
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: calc(100vh - 78px);
+            margin-top: 78px;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 78px;
+            left: 0;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            width: 80px;
+            height: calc(100vh - 78px);
+            padding: 12px 9px 16px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: #eeeeee;
+            border-right: 2px solid #d5dbe5;
+            transition: width .3s ease;
+        }
+
+        .sidebar.open { width: 230px; }
+
+        .menu-toggle {
+            flex: 0 0 auto;
+            margin: 0 0 16px;
+            padding: 9px;
+            border: none;
+            background: transparent;
+            color: #172b55;
+            font-size: 26px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+            gap: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 48px;
+            padding: 10px;
+            border-radius: 8px;
+            color: #172b55;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background .2s ease;
+        }
+
+        .menu-item:hover, .menu-item.active { background: #cbdcf5; }
+        .menu-icon { min-width: 25px; font-size: 22px; text-align: center; }
+        .menu-text { display: none; font-size: 14px; font-weight: bold; }
+        .sidebar.open .menu-text { display: inline; }
+
+        .sidebar-bottom {
+            flex: 0 0 auto;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 3px solid #1d376b;
+        }
+
+        /* KONTEN RIWAYAT */
+        .container {
+            flex: 1;
+            min-width: 0;
+            height: calc(100% - 36px);
+            margin: 18px 22px 18px 110px;
+            padding: 24px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .app-layout:has(.sidebar.open) .container { margin-left: 260px; }
+
+        .page-heading { margin-bottom: 22px; }
+        .page-heading h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
+        .page-heading p { margin: 0; color: #555; font-size: 14px; line-height: 1.5; }
+
+        /* FILTER KATEGORI - MENGIKUTI GAYA BERANDA */
+        .filters {
+            display: flex;
+            width: 100%;
+            gap: 16px;
+            margin: 22px 0 26px;
+            transition: gap 0.65s ease;
+        }
+
+        .filters .filter {
+            display: flex;
+            align-items: center;
+            flex: 1 1 50%;
+            min-width: 0;
+            min-height: 78px;
+            padding: 18px 20px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: #17264f;
+            font-size: 17px;
+            font-weight: bold;
+            line-height: 1.35;
+            text-decoration: none;
+            white-space: nowrap;
+            overflow: hidden;
+            transition:
+                flex 0.65s ease,
+                opacity 0.4s ease,
+                padding 0.65s ease;
+        }
+
+        .filter.lost-filter {
+            background: #91aaf7;
+        }
+
+        .filter.found-filter {
+            background: #ffda80;
+        }
+
+        /* BIRU MELEBAR KE KANAN */
+        .filters.show-lost {
+            gap: 0;
+        }
+
+        .filters.show-lost .lost-filter {
+            flex: 1 1 100%;
+        }
+
+        .filters.show-lost .found-filter {
+            flex: 0 0 0;
+            padding-left: 0;
+            padding-right: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* KUNING MELEBAR KE KIRI */
+        .filters.show-found {
+            gap: 0;
+        }
+
+        .filters.show-found .found-filter {
+            flex: 1 1 100%;
+        }
+
+        .filters.show-found .lost-filter {
+            flex: 0 0 0;
+            padding-left: 0;
+            padding-right: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .filter-icon img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        /* DAFTAR LAPORAN */
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .section-title h2 { margin: 0; font-size: 21px; }
+        .section-title a { color: #1d2c55; font-size: 14px; white-space: nowrap; }
+
+        .reports {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .report-card {
+            position: relative;
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            overflow: hidden;
+            isolation: isolate;
+            border: 1px solid #dce2ed;
+            border-radius: 12px;
+            background: #f4f5f7;
+            box-shadow: 0 3px 6px #00000012;
+            color: #1d2c55;
+            text-align: left;
+            cursor: pointer;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px #00000020;
+        }
+
+        .report-card::before {
+            content: "";
+            position: absolute;
+            width: 58%;
+            height: 65%;
+            right: -8%;
+            bottom: -28%;
+            background: #d5e2f5;
+            border-radius: 75% 0 0 0 / 65% 0 0 0;
+            transform: rotate(-5deg);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .report-top, .report-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .report-top {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+            min-width: 0;
+        }
+
+        .report-avatar {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #dce6f8;
+        }
+
+        .report-user-info { min-width: 0; }
+        .report-user {
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .report-user span { font-weight: normal; }
+
+        .report-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .report-top {
+            justify-content: flex-start;
+        }
+
+        .report-status {
+            flex: 0 0 auto;
+            border: none;
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+
+        .report-status.waiting {
+            background: #ffda80;
+            color: #75520a;
+        }
+
+        .report-status.done {
+            background: #22c55e;
+            color: #ffffff;
+        }
+
+        .report-status:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .report-category.lost { background: #d5e2ff; }
+        .report-category.found { background: #ffe6a8; }
+        .report-time { color: #777; font-size: 10px; }
+
+        .report-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .report-content img, .report-no-image {
+            flex: 0 0 42%;
+            width: 42%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 7px;
+        }
+
+        .report-no-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e1e5ed;
+        }
+
+        .report-description {
+            flex: 1;
+            min-width: 0;
+            height: 100px;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            padding-bottom: 8px;
+            box-sizing: border-box;
+        }
+
+        .report-description b { display: block; margin-bottom: 7px; }
+        .report-description p {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            margin: 0;
+            overflow: hidden;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 22px;
+            color: #777;
+            text-align: center;
+        }
+
+        /* POPUP DETAIL */
+        .modal {
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15,30,55,.65);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            max-height: 85vh;
+            padding: 22px;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,.6);
+            border-radius: 18px;
+            background: rgba(255,255,255,.97);
+            box-shadow: 0 15px 40px rgba(0,0,0,.2);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            border: none;
+            background: transparent;
+            color: #203f78;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .detail-panel {
+            margin: 14px 0;
+            padding: 16px;
+            border: 1px solid #d6e3f7;
+            border-radius: 14px;
+            background: #eaf1fc;
+        }
+
+        .reporter-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .reporter-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .reporter-left img {
+            width: 58px;
+            height: 58px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #d5e2f5;
+        }
+
+        .reporter-identity h3 { margin: 0 0 5px; color: #203f78; font-size: 16px; }
+        .reporter-identity span { color: #555; font-size: 12px; }
+
+        .reporter-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            align-self: stretch;
+            gap: 9px;
+            min-width: 125px;
+            padding-left: 20px;
+            border-left: 2px solid #203f78;
+        }
+
+        .reporter-right small { color: #666; font-size: 11px; }
+        .detail-panel h3 { margin: 10px 0 4px; color: #203f78; }
+        .detail-panel h3:first-child { margin-top: 0; }
+        .detail-panel p { margin: 0 0 10px; color: #555; line-height: 1.5; }
+        .detail-panel p:last-child { margin-bottom: 0; }
+
+        .photo-frame {
+            width: 100%;
+            max-width: 310px;
+            max-height: 320px;
+            margin: 10px auto;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #eaf0fa;
+        }
+
+        #modalImage {
+            display: block;
+            width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+        }
+
+        .back-modal {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #203f78;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back-modal:hover { background: #304779; }
+
+
+        /* TOMBOL HAPUS DAN KONFIRMASI */
+        .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+        .delete-report-button {
+            width: 100%; padding: 12px; border: 1px solid #dc3545;
+            border-radius: 10px; background: white; color: #dc3545;
+            font-weight: bold; cursor: pointer;
+        }
+        .delete-report-button:hover { background: #fff1f2; }
+        .confirm-modal { z-index: 2100; }
+        .confirm-content {
+            width: 100%; max-width: 390px; padding: 26px; border-radius: 18px;
+            background: white; box-shadow: 0 15px 40px rgba(0,0,0,.25); text-align: center;
+        }
+        .confirm-icon {
+            display: flex; align-items: center; justify-content: center;
+            width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%;
+            background: #fff1f2; color: #dc3545; font-size: 28px; font-weight: bold;
+        }
+        .confirm-content h2 { margin: 0 0 10px; color: #203f78; font-size: 19px; }
+        .confirm-content p { margin: 0 0 22px; color: #666; font-size: 13px; line-height: 1.5; }
+        .confirm-actions { display: flex; gap: 10px; }
+        .confirm-actions form { flex: 1; }
+        .cancel-delete-button, .confirm-delete-button {
+            width: 100%; min-height: 42px; padding: 10px 12px;
+            border: none; border-radius: 9px; font-weight: bold; cursor: pointer;
+        }
+        .cancel-delete-button { background: #edf1f7; color: #203f78; }
+        .confirm-delete-button { background: #dc3545; color: white; }
+        .confirm-delete-button:hover { background: #bd2635; }
+
+        /* SCROLLBAR */
+        .sidebar::-webkit-scrollbar, .container::-webkit-scrollbar,
+        .modal-content::-webkit-scrollbar, .notification-popup::-webkit-scrollbar { width: 5px; }
+
+        .sidebar::-webkit-scrollbar-thumb, .container::-webkit-scrollbar-thumb,
+        .modal-content::-webkit-scrollbar-thumb, .notification-popup::-webkit-scrollbar-thumb {
+            border-radius: 10px;
+            background: #b8c5d8;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1000px) {
+            .reports { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 700px) {
+            .top-header { gap: 10px; padding: 0 12px; }
+            .header-logo { width: 140px; }
+            .header-search-wrapper {
+                position: relative;
+                left: auto;
+                transform: none;
+                flex: 1;
+                width: auto;
+                max-width: none;
+                min-width: 0;
+            }
+
+            .header-search {
+                display: block;
+                width: 100%;
+                height: 36px;
+                padding: 0 12px 0 35px;
+                font-size: 12px;
+            }
+
+            .search-icon {
+                left: 12px;
+                font-size: 16px;
+            }
+            .header-right { gap: 9px; font-size: 13px; }
+            .header-avatar { width: 32px; height: 32px; }
+            .sidebar { width: 64px; padding-right: 6px; padding-left: 6px; }
+            .sidebar.open { width: 200px; }
+            .container { margin: 12px 12px 12px 76px; padding: 16px; }
+            .app-layout:has(.sidebar.open) .container { margin-left: 212px; }
+            .page-heading h1 { font-size: 24px; }
+            .reports { grid-template-columns: 1fr; }
+            .section-title h2 { font-size: 18px; }
+            .filters { grid-template-columns: 1fr; gap: 12px; margin: 20px 0 24px; }
+            .filter { min-height: 76px; padding: 18px 20px; font-size: 16px; }
+            .notification-popup { right: 12px; width: calc(100vw - 24px); }
+        }
+
+        @media (max-width: 420px) {
+            .header-logo { width: 120px; }
+            .header-right span.profile-name { display: none; }
+            .reporter-panel { align-items: flex-start; }
+            .reporter-right { min-width: 105px; padding-left: 10px; }
+        }
+
+        /* PERBAIKAN KAPSUL KATEGORI RIWAYAT */
+.report-meta .report-category,
+.reporter-right #modalCategory {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: fit-content !important;
+    padding: 4px 9px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 20px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap;
+}
+
+.report-meta .report-category.lost,
+.reporter-right #modalCategory.lost {
+    background: #91aaf7 !important;
+}
+
+.report-meta .report-category.found,
+.reporter-right #modalCategory.found {
+    background:  #ffda80 !important;
+}
+
+.report-category img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+.menu-icon img {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    display: block;
+}
+
+/* PERBAIKAN FILTER RIWAYAT DI HP */
+@media screen and (max-width: 700px) {
+
+    .filters {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        gap: 10px;
+        overflow: hidden;
+    }
+
+    .filters .filter {
+        flex: 1 1 50%;
+        min-width: 0;
+        min-height: 78px;
+        padding: 12px 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: normal;
+        overflow: hidden;
+    }
+
+    .filters .filter span:last-child {
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .filters .filter .filter-icon {
+        flex-shrink: 0;
+    }
+
+    .filters .filter .filter-icon img {
+        width: 30px;
+        height: 30px;
+    }
+
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="top-header">
+        <a href="{{ url_for('home') }}" class="header-logo-link">
+            <img
+                src="{{ url_for('static', filename='images/logo_header.png') }}"
+                class="header-logo"
+                alt="Lost N Found UIB"
+            >
+        </a>
+
+        <div class="header-search-wrapper">
+            <span class="search-icon">⌕</span>
+            <input
+                type="text"
+                class="header-search"
+                id="historySearch"
+                placeholder="Cari barang atau laporan..."
+            >
+        </div>
+
+        <div class="header-right">
+            <button class="notification-button" id="notificationButton"
+                    type="button" aria-label="Notifikasi">
+                <span>🔔</span>
+                <span class="notification-badge" id="notificationBadge"
+                      style="display:none;">0</span>
+            </button>
+
+            <div class="notification-popup" id="notificationPopup">
+                <h3>Notifikasi</h3>
+                <div id="notificationList">
+                    <div class="notification-empty">Memuat notifikasi...</div>
+                </div>
+            </div>
+
+            <div class="profile-menu-wrapper">
+                <button type="button" class="header-profile"
+                        id="profileMenuButton" aria-expanded="false">
+                    <img
+                        src="{% if current_avatar and current_avatar.startswith('http') %}{{ current_avatar }}{% else %}{{ url_for('static', filename='images/' ~ (current_avatar or 'avatar1.png')) }}{% endif %}"
+                        class="header-avatar"
+                        alt="Avatar"
+                    >
+                    <b class="profile-name">{{ username|title }}</b>
+                </button>
+
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="{{ url_for('profil') }}" class="profile-dropdown-item">
+                        <span>👤</span> Profil Saya
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="profile-dropdown-item logout-item">
+                        <span>↪</span> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LAYOUT UTAMA -->
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+            
+            <nav class="sidebar-menu">
+
+                <!-- BERANDA -->
+                <a href="{{ url_for('home') }}" class="menu-item">
+                    <span class="menu-icon">
+                        <img src="{{ url_for('static', filename='images/home_icon.png') }}" alt="Beranda">
+                    </span>
+                    <span class="menu-text">Beranda</span>
+                </a>
+
+                <!-- RIWAYAT -->
+                <a href="{{ url_for('riwayat') }}" class="menu-item active">
+                    <span class="menu-icon">
+                        <img src="{{ url_for('static', filename='images/riwayat_icon.png') }}" alt="Riwayat">
+                    </span>
+                    <span class="menu-text">Riwayat</span>
+                </a>
+
+                <!-- PESAN -->
+                <a href="{{ url_for('pesan') }}" class="menu-item">
+                    <span class="menu-icon">
+                        <img src="{{ url_for('static', filename='images/pesan_icon.png') }}" alt="Pesan">
+                    </span>
+                    <span class="menu-text">Pesan</span>
+                </a>
+
+                <!-- PROFIL -->
+                <a href="{{ url_for('profil') }}" class="menu-item">
+                    <span class="menu-icon">
+                        <img src="{{ url_for('static', filename='images/profil_icon.png') }}" alt="Profil">
+                    </span>
+                    <span class="menu-text">Profil</span>
+                </a>
+
+                <!-- BUAT LAPORAN -->
+                <a href="{{ url_for('buat_laporan') }}" class="menu-item">
+                    <span class="menu-icon">
+                        <img src="{{ url_for('static', filename='images/buat_laporan_icon.png') }}" alt="Buat Laporan">
+                    </span>
+                    <span class="menu-text">Buat Laporan</span>
+                </a>
+
+            </nav>
+
+
+            <div class="sidebar-bottom">
+                <a href="{{ url_for('logout') }}" class="menu-item">
+                    <span class="menu-icon">
+                        <img src="{{ url_for('static', filename='images/keluar_icon.png') }}" alt="Logout">
+                    </span>
+                    <span class="menu-text">Log Out</span>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- KONTEN RIWAYAT -->
+        <main class="container">
+            <div class="page-heading">
+                <h1>Riwayat Laporan</h1>
+                <p>Daftar laporan kehilangan dan penemuan yang telah kamu buat.</p>
+            </div>
+
+            <!-- FILTER KATEGORI -->
+            <div class="filters">
+
+                <a href="#" class="filter lost-filter">
+                    <span class="filter-icon">
+                        <img src="{{ url_for('static', filename='images/kehilangan_icon.png') }}"
+                            alt="Ikon Kehilangan">
+                    </span>
+                    <span>Laporan Kehilangan</span>
+                </a>
+
+                <a href="#" class="filter found-filter">
+                    <span class="filter-icon">
+                        <img src="{{ url_for('static', filename='images/penemuan_icon.png') }}"
+                            alt="Ikon Penemuan">
+                    </span>
+                    <span>Laporan Penemuan</span>
+                </a>
+
+            </div>
+
+            <div class="section-title">
+                <h2>
+                    {% if kategori %}
+                        Riwayat {{ kategori|capitalize }}
+                    {% else %}
+                        Semua Riwayat
+                    {% endif %}
+                </h2>
+                <a href="{{ url_for('semua_riwayat') }}">Lihat Semua ❯</a>
+            </div>
+
+            <div class="reports" id="historyReports">
+                {% for report in reports %}
+                    <div class="report-card"
+                        role="button"
+                        tabindex="0"
+                        onclick="openReport(this)"
+                        onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openReport(this); }"
+                        data-username="{{ (report.profiles.username if report.profiles else username)|title }}"
+                        data-avatar="{{ report.profiles.avatar_url if report.profiles and report.profiles.avatar_url else 'avatar1.png' }}"
+                        data-npm="{{ report.profiles.npm if report.profiles else '-' }}"
+                        data-category="{{ report.category }}"
+                        data-item="{{ report.item_name }}"
+                        data-location="{{ report.location }}"
+                        data-description="{{ report.description }}"
+                        data-image="{{ report.image_url or '' }}"
+                        data-report-id="{{ report.id }}"
+                        data-status="{{ report.status or 'menunggu' }}"
+                        data-report-id="{{ report.id }}"
+                        data-date="{{ report.created_at }}">
+
+                        <div class="report-top">
+                            <img
+                                class="report-avatar"
+                                src="{% if report.profiles and report.profiles.avatar_url and report.profiles.avatar_url.startswith('http') %}{{ report.profiles.avatar_url }}{% else %}{{ url_for('static', filename='images/' ~ (report.profiles.avatar_url if report.profiles and report.profiles.avatar_url else 'avatar1.png')) }}{% endif %}"
+                                alt="Foto Profil"
+                            >
+
+                            <div class="report-user-info">
+                                <div class="report-user">
+                                    {{ (report.profiles.username if report.profiles else username)|title }}
+                                    <span>| {{ report.profiles.npm if report.profiles else '-' }}</span>
+                                </div>
+
+                                <div class="report-meta">
+                                   <span class="report-category {{ 'lost' if report.category == 'kehilangan' else 'found' }}">
+                                        {% if report.category == 'kehilangan' %}
+                                            <img src="{{ url_for('static', filename='images/icon_cari.png') }}" alt="">
+                                            Kehilangan
+                                        {% else %}
+                                            <img src="{{ url_for('static', filename='images/icon_nemu.png') }}" alt="">
+                                            Penemuan
+                                        {% endif %}
+                                    </span>
+                                    <span class="report-time" data-time="{{ report.created_at }}">
+                                        Memuat waktu...
+                                    </span>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                class="report-status {{ 'done' if report.status == 'selesai' else 'waiting' }}"
+                                onclick="toggleReportStatus(event, this)">
+                                {{ 'Selesai ✓' if report.status == 'selesai' else 'Menunggu' }}
+                            </button>
+                        </div>
+
+                        <div class="report-content">
+                            
+                            {% if report.image_url %}
+                                <img src="{{ report.image_url }}" alt="Foto barang">
+                            {% else %}
+                                <div class="report-no-image">📦</div>
+                            {% endif %}
+
+                            <div class="report-description">
+                                <b>{{ report.item_name }}</b>
+                                <p>{{ report.description }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty">
+                        Kamu belum memiliki laporan barang.
+                    </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <!-- POPUP DETAIL LAPORAN -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeReport()">&times;</button>
+            <h2>Detail Laporan</h2>
+
+            <div class="detail-panel reporter-panel">
+                <div class="reporter-left">
+                    <img id="modalAvatar" src="" alt="Foto Profil">
+                    <div class="reporter-identity">
+                        <h3 id="modalUsername"></h3>
+                        <span id="modalNpm"></span>
+                    </div>
+                </div>
+
+                <div class="reporter-right">
+                    <span id="modalCategory"></span>
+                    <small id="modalDate"></small>
+                </div>
+            </div>
+
+            <div class="detail-panel">
+                <h3>Foto Barang</h3>
+                <div class="photo-frame">
+                    <img id="modalImage" src="" alt="Foto barang">
+                </div>
+            </div>
+
+            <div class="detail-panel">
+                <h3>Nama Barang</h3>
+                <p id="modalItem"></p>
+
+                <h3>Deskripsi</h3>
+                <p id="modalDescription"></p>
+
+                <h3>Lokasi</h3>
+                <p id="modalLocation"></p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="delete-report-button" onclick="showDeleteConfirmation()">
+                    Hapus Laporan
+                </button>
+                <button type="button" class="back-modal" onclick="closeReport()">Kembali</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- POPUP KONFIRMASI HAPUS -->
+    <div id="deleteConfirmModal" class="modal confirm-modal">
+        <div class="confirm-content" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+            <div class="confirm-icon">!</div>
+            <h2 id="confirmDeleteTitle">Yakin ingin menghapus laporan ini?</h2>
+            <p>Laporan yang dihapus tidak dapat dikembalikan. Foto laporan juga akan dihapus.</p>
+            <div class="confirm-actions">
+                <button type="button" class="cancel-delete-button" onclick="closeDeleteConfirmation()">Batal</button>
+                <form id="deleteReportForm" method="POST">
+                    <button type="submit" class="confirm-delete-button">Ya, Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // UBAH STATUS LAPORAN
+        async function toggleReportStatus(event, button) {
+            event.stopPropagation();
+
+            const card = button.closest(".report-card");
+            const reportId = card.dataset.reportId;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(`/api/riwayat/${reportId}/status`, {
+                    method: "POST"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Status gagal diperbarui.");
+                }
+
+                card.dataset.status = result.status;
+
+                button.classList.toggle("done", result.status === "selesai");
+                button.classList.toggle("waiting", result.status !== "selesai");
+
+                button.textContent = result.status === "selesai"
+                    ? "Selesai ✓"
+                    : "Menunggu";
+
+            } catch (error) {
+                alert(error.message || "Gagal mengubah status laporan.");
+            } finally {
+                button.disabled = false;
+            }
+        }
+        // SIDEBAR
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("open");
+        }
+
+        // POPUP DETAIL LAPORAN
+        let selectedReportId = null;
+
+        function openReport(card) {
+            const data = card.dataset;
+            selectedReportId = data.reportId;
+
+            // TAMPILKAN FOTO PROFIL
+            const avatar = document.getElementById("modalAvatar");
+            const avatarUrl = data.avatar || "avatar1.png";
+
+            avatar.src = (
+                avatarUrl.startsWith("http") ||
+                avatarUrl.startsWith("/")
+            )
+                ? avatarUrl
+                : "/static/images/" + avatarUrl;
+
+            avatar.onerror = function () {
+                this.src = "/static/images/avatar1.png";
+            };
+
+            document.getElementById("modalUsername").textContent = data.username;
+            document.getElementById("modalNpm").textContent = "NPM: " + data.npm;
+
+            const category = document.getElementById("modalCategory");
+            category.textContent = data.category === "kehilangan"
+                ? "⌕ Kehilangan"
+                : "📍 Penemuan";
+            category.className = "report-category " +
+                (data.category === "kehilangan" ? "lost" : "found");
+
+            const uploadDate = new Date(data.date);
+            document.getElementById("modalDate").textContent =
+                "◷ " + (isNaN(uploadDate.getTime())
+                    ? "-"
+                    : uploadDate.toLocaleString("id-ID", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    }));
+
+            document.getElementById("modalItem").textContent = data.item;
+            document.getElementById("modalLocation").textContent = data.location;
+            document.getElementById("modalDescription").textContent = data.description;
+
+            const image = document.getElementById("modalImage");
+            if (data.image) {
+                image.src = data.image;
+                image.style.display = "block";
+            } else {
+                image.removeAttribute("src");
+                image.style.display = "none";
+            }
+
+            document.getElementById("reportModal").classList.add("show");
+        }
+
+        function closeReport() {
+            document.getElementById("reportModal").classList.remove("show");
+        }
+
+        function showDeleteConfirmation() {
+            if (!selectedReportId) return;
+            document.getElementById("deleteReportForm").action =
+                "/riwayat/hapus/" + encodeURIComponent(selectedReportId);
+            document.getElementById("deleteConfirmModal").classList.add("show");
+        }
+
+        function closeDeleteConfirmation() {
+            document.getElementById("deleteConfirmModal").classList.remove("show");
+        }
+
+        document.getElementById("deleteConfirmModal").addEventListener("click", function(event) {
+            if (event.target === this) closeDeleteConfirmation();
+        });
+
+        // TUTUP POPUP DENGAN KLIK DI LUAR
+        document.getElementById("reportModal").addEventListener("click", function(event) {
+            if (event.target === this) closeReport();
+        });
+
+
+        // ANIMASI DAN FILTER KATEGORI
+        const filters = document.querySelector(".filters");
+        const filterLost = document.querySelector(".lost-filter");
+        const filterFound = document.querySelector(".found-filter");
+        const historyCards = document.querySelectorAll(".report-card");
+        const historyHeading = document.querySelector(".section-title h2");
+
+        let selectedCategory = null;
+
+        function filterHistory(category) {
+            if (selectedCategory === category) {
+                selectedCategory = null;
+
+                filters.classList.remove("show-lost", "show-found");
+
+            } else {
+                selectedCategory = category;
+
+                filters.classList.remove("show-lost", "show-found");
+
+                filters.classList.add(
+                    category === "kehilangan" ? "show-lost" : "show-found"
+                );
+            }
+
+            historyCards.forEach(card => {
+                card.style.display =
+                    !selectedCategory || card.dataset.category === selectedCategory
+                        ? "block"
+                        : "none";
+            });
+
+            historyHeading.textContent = selectedCategory
+                ? "Riwayat " + (
+                    selectedCategory === "kehilangan" ? "Kehilangan" : "Penemuan"
+                )
+                : "Semua Riwayat";
+        }
+
+        filterLost.addEventListener("click", function(event) {
+            event.preventDefault();
+            filterHistory("kehilangan");
+        });
+
+        filterFound.addEventListener("click", function(event) {
+            event.preventDefault();
+            filterHistory("penemuan");
+        });
+
+        // FORMAT WAKTU PADA KARTU
+        document.querySelectorAll(".report-time").forEach(element => {
+            const uploadDate = new Date(element.dataset.time);
+            const now = new Date();
+
+            if (isNaN(uploadDate.getTime())) {
+                element.textContent = "";
+                return;
+            }
+
+            const seconds = Math.max(0, Math.floor((now - uploadDate) / 1000));
+            let text = "";
+
+            if (seconds < 60) {
+                text = "Baru saja";
+            } else if (seconds < 3600) {
+                text = Math.floor(seconds / 60) + " menit lalu";
+            } else if (seconds < 86400) {
+                text = Math.floor(seconds / 3600) + " jam lalu";
+            } else {
+                text = Math.floor(seconds / 86400) + " hari lalu";
+            }
+
+            element.textContent = "◷ " + text;
+        });
+
+        // PENCARIAN KHUSUS LAPORAN PENGGUNA INI
+        const searchInput = document.getElementById("historySearch");
+        const reportCards = document.querySelectorAll(".report-card");
+
+        searchInput.addEventListener("input", function() {
+            const searchText = this.value.toLowerCase().trim();
+
+            reportCards.forEach(card => {
+                const searchableText = [
+                    card.dataset.item,
+                    card.dataset.description,
+                    card.dataset.location,
+                    card.dataset.username,
+                    card.dataset.npm,
+                    card.dataset.category
+                ].join(" ").toLowerCase();
+
+                card.style.display = searchableText.includes(searchText)
+                    ? "block"
+                    : "none";
+            });
+        });
+
+        // DROPDOWN PROFIL
+        const profileMenuButton = document.getElementById("profileMenuButton");
+        const profileDropdown = document.getElementById("profileDropdown");
+
+        profileMenuButton.addEventListener("click", function(event) {
+            event.stopPropagation();
+            profileDropdown.classList.toggle("show");
+            profileMenuButton.setAttribute(
+                "aria-expanded",
+                profileDropdown.classList.contains("show")
+            );
+        });
+
+        // NOTIFIKASI
+        const notificationButton = document.getElementById("notificationButton");
+        const notificationBadge = document.getElementById("notificationBadge");
+        const notificationPopup = document.getElementById("notificationPopup");
+        const notificationList = document.getElementById("notificationList");
+
+        async function loadNotifications() {
+            try {
+                const response = await fetch("/api/notifikasi");
+                const data = await response.json();
+
+                if (!data.success) throw new Error("Gagal mengambil notifikasi");
+
+                if (data.unread_count > 0) {
+                    notificationBadge.textContent =
+                        data.unread_count > 99 ? "99+" : data.unread_count;
+                    notificationBadge.style.display = "block";
+                } else {
+                    notificationBadge.style.display = "none";
+                }
+
+                notificationList.replaceChildren();
+
+                if (!data.notifications || data.notifications.length === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "notification-empty";
+                    empty.textContent = "Belum ada notifikasi.";
+                    notificationList.appendChild(empty);
+                    return;
+                }
+
+                data.notifications.forEach(notif => {
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.className = "notification-item";
+                    if (!notif.is_read) item.classList.add("unread");
+
+                    const message = document.createElement("p");
+                    message.textContent = notif.message;
+
+                    const date = document.createElement("small");
+                    date.textContent = new Date(notif.created_at).toLocaleString("id-ID");
+
+                    item.appendChild(message);
+                    item.appendChild(date);
+
+                    item.addEventListener("click", async () => {
+
+                    // Tandai notifikasi sudah dibaca
+                    if (!notif.is_read) {
+                        try {
+                            const result = await fetch(
+                                `/api/notifikasi/${notif.id}/baca`,
+                                { method: "POST" }
+                            );
+
+                            if (!result.ok) {
+                                throw new Error("Gagal menandai notifikasi");
+                            }
+
+                            notif.is_read = true;
+                            item.classList.remove("unread");
+
+                        } catch (error) {
+                            console.error(error);
+                            return;
+                        }
+                    }
+
+                    // Tutup popup notifikasi
+                    notificationPopup.classList.remove("show");
+
+                    // NOTIFIKASI PESAN
+                    if (
+                        notif.type === "new_message" ||
+                        notif.type === "first_response"
+                    ) {
+                        window.location.href = `/pesan?user_id=${notif.sender_id}`;
+                        return;
+                    }
+
+                    // NOTIFIKASI LAPORAN BARU
+                    if (notif.type === "new_report") {
+                        if (!notif.report_id) {
+                            alert("Data laporan tidak ditemukan.");
+                            return;
+                        }
+
+                        window.location.href =
+                            `{{ url_for('home') }}?report_id=${encodeURIComponent(notif.report_id)}`;
+
+                        return;
+                    }
+
+                    loadNotifications();
+                });
+
+                    notificationList.appendChild(item);
+                });
+            } catch (error) {
+                console.error("ERROR NOTIFIKASI:", error);
+                notificationList.innerHTML =
+                    '<div class="notification-empty">Notifikasi belum dapat dimuat.</div>';
+            }
+        }
+
+        notificationButton.addEventListener("click", function(event) {
+            event.stopPropagation();
+            notificationPopup.classList.toggle("show");
+            if (notificationPopup.classList.contains("show")) loadNotifications();
+        });
+
+        document.addEventListener("click", function(event) {
+            if (!profileDropdown.contains(event.target) &&
+                !profileMenuButton.contains(event.target)) {
+                profileDropdown.classList.remove("show");
+                profileMenuButton.setAttribute("aria-expanded", "false");
+            }
+
+            if (!notificationPopup.contains(event.target) &&
+                !notificationButton.contains(event.target)) {
+                notificationPopup.classList.remove("show");
+            }
+        });
+
+        loadNotifications();
+        setInterval(loadNotifications, 15000);
+    </script>
+</body>
+</html>

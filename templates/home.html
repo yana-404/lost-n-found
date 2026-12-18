@@ -1,0 +1,2087 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda | Lost N Found</title>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/responsive.css') }}">
+
+    <style>
+        /* =====================================
+           1. PENGATURAN DASAR
+        ===================================== */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1d2c55;
+        }
+
+        /* =====================================
+           2. HEADER UTAMA
+        ===================================== */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+            height: 78px;
+            padding: 0 28px;
+            background: #203f78;
+            border-bottom: 5px solid #ffcc45;
+        }
+
+        .header-logo {
+            width: 220px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .header-search {
+            width: 100%;
+            max-width: 100%;
+            height: 48px;
+            padding: 0 20px 0 48px;
+            border: none;
+            border-radius: 30px;
+            outline: none;
+            background: #f1f1f1;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .header-search-wrapper {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            max-width: 45%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 46%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 24px;
+            pointer-events: none;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .header-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+        }
+
+        /* =====================================
+           3. LAYOUT DAN SCROLL
+        ===================================== */
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: calc(100vh - 78px);
+            margin-top: 78px;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 78px;
+            left: 0;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            width: 80px;
+            height: calc(100vh - 78px);
+            padding: 12px 9px 16px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: #eeeeee;
+            border-right: 2px solid #d5dbe5;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar.open {
+            width: 230px;
+        }
+
+        .menu-toggle {
+            flex: 0 0 auto;
+            margin: 0 0 16px;
+            padding: 9px;
+            border: none;
+            background: transparent;
+            color: #172b55;
+            font-size: 26px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+            gap: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 48px;
+            padding: 10px;
+            border-radius: 8px;
+            color: #172b55;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #cbdcf5;
+        }
+
+        .menu-icon {
+            min-width: 25px;
+            font-size: 22px;
+            text-align: center;
+        }
+
+        .menu-text {
+            display: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .sidebar.open .menu-text {
+            display: inline;
+        }
+
+        .sidebar-bottom {
+            flex: 0 0 auto;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 3px solid #1d376b;
+        }
+
+        /* KONTEN UTAMA */
+        .container {
+            flex: 1;
+            min-width: 0;
+            height: calc(100% - 36px);
+            margin: 18px 22px 18px 110px;
+            padding: 24px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .app-layout:has(.sidebar.open) .container {
+            margin-left: 260px;
+        }
+
+        /* =====================================
+           4. JUDUL DAN KATEGORI
+        ===================================== */
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 6px;
+            font-size: 28px;
+            line-height: 1.2;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ANIMASI KOTAK KATEGORI */
+        .categories {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 16px;
+            margin-bottom: 26px;
+            transition: grid-template-columns 0.65s ease;
+        }
+
+        .categories .category {
+            min-width: 0;
+            overflow: hidden;
+            white-space: normal;
+            overflow-wrap: break-word;
+            text-align: left;
+            transition:
+                opacity 0.4s ease,
+                padding 0.65s ease;
+        }
+
+        .category-icon {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            flex-shrink: 0;
+            margin-right: 10px;
+        }
+
+        /* KLIK BIRU: MELEBAR KE KANAN */
+        .categories.show-lost {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+            gap: 0;
+        }
+
+        .categories.show-lost .found {
+            min-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            opacity: 0;
+            border: 0;
+            pointer-events: none;
+        }
+
+        /* KLIK KUNING: MELEBAR KE KIRI */
+        .categories.show-found {
+            grid-template-columns: minmax(0, 0fr) minmax(0, 1fr);
+            gap: 0;
+        }
+
+        .categories.show-found .lost {
+            min-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            opacity: 0;
+            border: 0;
+            pointer-events: none;
+        }
+
+        /* =====================================
+           5. DAFTAR LAPORAN
+        ===================================== */
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .section-title a {
+            color: #1d2c55;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .reports {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .report-card {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 11px;
+            border: 1px solid #dce2ed;
+            border-radius: 12px;
+            background: #f4f5f7;
+            box-shadow: 0 3px 5px #00000015;
+            color: #1d2c55;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px #00000020;
+        }
+
+        .report-user {
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .report-category {
+            display: inline-block;
+            margin-bottom: 9px;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+        }
+
+        .report-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+
+        .report-content img,
+        .report-content > div {
+            flex: 0 0 42%;
+            width: 42%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 7px;
+        }
+
+        .report-content p {
+            min-width: 0;
+            margin: 0;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 22px;
+            color: #777;
+            text-align: center;
+        }
+
+        /* =====================================
+           6. POPUP DETAIL LAPORAN
+        ===================================== */
+        /* =====================================
+   POPUP DETAIL LAPORAN - DESAIN BARU
+===================================== */
+
+.modal {
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 30, 55, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    padding: 22px;
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 18px;
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    border: none;
+    background: transparent;
+    color: #203f78;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.modal-user {
+    margin: 0;
+}
+
+.modal-user h3 {
+    margin: 0 0 5px;
+}
+
+.modal-user span {
+    color: #777;
+}
+
+.photo-frame {
+    width: 100%;
+    max-width: 310px;
+    max-height: 320px;
+    margin: 10px auto;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #eaf0fa;
+}
+
+#modalImage {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 16px !important;
+    overflow: hidden;
+    clip-path: inset(0 round 16px);
+}
+
+.modal-info {
+    margin-top: 16px;
+}
+
+.detail-panel {
+    background: #EAF1FC;
+    border: 1px solid #D6E3F7;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 14px 0;
+}
+
+/* INFORMASI PELAPOR */
+.reporter-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.reporter-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.reporter-left img {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #d5e2f5;
+}
+
+.reporter-identity h3 {
+    margin: 0 0 5px;
+    color: #203f78;
+    font-size: 16px;
+}
+
+.reporter-identity span {
+    color: #555;
+    font-size: 12px;
+}
+
+.reporter-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: stretch;
+    gap: 9px;
+    min-width: 125px;
+    padding-left: 20px;
+    border-left: 2px solid #203f78;
+}
+
+.reporter-right small {
+    color: #666;
+    font-size: 11px;
+}
+
+.detail-panel h3 {
+    margin: 10px 0 4px;
+    color: #203f78;
+}
+
+.detail-panel h3:first-child {
+    margin-top: 0;
+}
+
+.detail-panel p {
+    margin: 0 0 10px;
+    line-height: 1.5;
+    color: #555;
+}
+
+.detail-panel p:last-child {
+    margin-bottom: 0;
+}
+
+.modal-user {
+    margin: 0;
+}
+
+.modal-user h3 {
+    margin: 0 0 6px;
+}
+
+.modal-user p {
+    margin: 7px 0;
+}
+
+.modal-user small {
+    display: block;
+    margin-top: 8px;
+    color: #777;
+}
+
+.modal-info h3 {
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+.modal-info p {
+    margin: 0 0 14px;
+    color: #555;
+    line-height: 1.5;
+}
+
+.back-modal {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #203f78;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.back-modal:hover {
+    background: #304779;
+}
+        /* =====================================
+           7. SCROLLBAR
+        ===================================== */
+        .sidebar::-webkit-scrollbar,
+        .container::-webkit-scrollbar,
+        .modal-content::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .container::-webkit-scrollbar-thumb,
+        .modal-content::-webkit-scrollbar-thumb {
+            border-radius: 10px;
+            background: #b8c5d8;
+        }
+
+        /* =====================================
+           8. RESPONSIVE
+        ===================================== */
+        @media (max-width: 1000px) {
+            .reports {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .top-header {
+                gap: 10px;
+                padding: 0 12px;
+            }
+
+            .header-logo {
+                width: 140px;
+            }
+
+            .header-search-wrapper {
+                position: relative;
+                left: auto;
+                transform: none;
+                flex: 1;
+                width: auto;
+                max-width: none;
+                min-width: 0;
+            }
+
+            .header-search {
+                display: block;
+                width: 100%;
+                height: 36px;
+                padding: 0 12px 0 35px;
+                font-size: 12px;
+            }
+
+            .search-icon {
+                left: 12px;
+                font-size: 16px;
+            }
+
+            .header-right {
+                gap: 9px;
+                font-size: 13px;
+            }
+
+            .header-avatar {
+                width: 32px;
+                height: 32px;
+            }
+
+            .sidebar {
+                width: 64px;
+                padding-right: 6px;
+                padding-left: 6px;
+            }
+
+            .sidebar.open {
+                width: 200px;
+            }
+
+            .container {
+                margin: 12px 12px 12px 76px;
+                padding: 16px;
+            }
+
+            .app-layout:has(.sidebar.open) .container {
+                margin-left: 212px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .categories {
+                gap: 10px;
+            }
+
+            .category {
+                min-height: 68px;
+                padding: 14px;
+                font-size: 14px;
+            }
+
+            .reports {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title h2 {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .header-logo {
+                width: 120px;
+            }
+
+        }
+
+        /* =================================
+   PERBAIKAN KOTAK KATEGORI
+================================= */
+
+.categories {
+    display: flex !important;
+    width: 100%;
+    gap: 16px;
+    margin-bottom: 26px;
+    transition: gap 0.65s ease;
+}
+
+.categories .category {
+    display: flex;
+    align-items: center;
+    flex: 1 1 50%;
+    min-width: 0;
+    min-height: 78px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    color: #17264f;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.35;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+        flex 0.65s ease,
+        opacity 0.4s ease,
+        padding 0.65s ease;
+}
+
+/* WARNA KOTAK */
+.categories .lost {
+    background: #91aaf7;
+}
+
+.categories .found {
+    background: #ffda80;
+}
+
+/* BIRU MELEBAR KE KANAN */
+.categories.show-lost {
+    gap: 0;
+}
+
+.categories.show-lost .lost {
+    flex: 1 1 100%;
+}
+
+.categories.show-lost .found {
+    flex: 0 0 0;
+    padding-left: 0;
+    padding-right: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* KUNING MELEBAR KE KIRI */
+.categories.show-found {
+    gap: 0;
+}
+
+.categories.show-found .found {
+    flex: 1 1 100%;
+}
+
+.categories.show-found .lost {
+    flex: 0 0 0;
+    padding-left: 0;
+    padding-right: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+
+/* =================================
+   DESAIN KARTU LAPORAN
+================================= */
+
+.reports {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    
+}
+
+.report-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    min-width: 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f4f5f7;
+    border: 1px solid #dce2ed;
+    box-shadow: 0 3px 6px #00000012;
+    cursor: pointer;
+    color: #1d2c55;
+    text-align: left;
+    transition: 0.2s ease;
+    
+}
+
+.report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 12px #00000020;
+}
+
+
+.report-card::before {
+    content: "";
+    position: absolute;
+    width: 58%;
+    height: 65%;
+    right: -8%;
+    bottom: -28%;
+    background: #d5e2f5;
+    border-radius: 75% 0 0 0 / 65% 0 0 0;
+    transform: rotate(-5deg);
+    z-index: 0;
+    pointer-events: none;
+}
+
+
+.report-top,
+.report-content {
+    position: relative;
+    z-index: 1;
+}
+
+
+.report-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    min-width: 0;
+}
+
+.report-avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #dce6f8;
+}
+
+.report-user-info {
+    min-width: 0;
+}
+
+.report-user {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.report-user span {
+    font-weight: normal;
+}
+
+.report-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.report-category {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.report-category.lost {
+    background: #8FA8F5;
+}
+
+.report-category.found {
+    background: #ffda80;
+}
+
+.report-category img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+.report-time {
+    font-size: 10px;
+    color: #777;
+}
+
+.report-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.report-content img,
+.report-no-image {
+    width: 40%;
+    height: 100px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.report-no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e1e5ed;
+}
+
+/* DESKRIPSI KARTU LAPORAN */
+.report-description {
+    flex: 1;
+    min-width: 0;
+    height: 100px;
+    max-height: 100px;
+    overflow: hidden;
+    position: relative;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    padding-bottom: 8px;
+    box-sizing: border-box;
+}
+
+/* JUDUL BARANG */
+.report-description b {
+    display: block;
+    margin-bottom: 7px;
+}
+
+/* ISI DESKRIPSI */
+.report-description p {
+    margin: 0;
+    color: #555;
+    line-height: 1.5;
+}
+
+
+/* POTONG DESKRIPSI DENGAN TITIK TIGA */
+.report-description p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+    .reports {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .reports {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* HEADER PROFILE */
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.header-profile:hover {
+    opacity: 0.85;
+}
+
+/* TOMBOL NOTIFIKASI */
+.notification-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.notification-button:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 18px;
+    height: 18px;
+    padding: 2px 5px;
+    border-radius: 20px;
+    background: #ef4444;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+
+}
+
+/* POPUP NOTIFIKASI */
+.top-header {
+    position: fixed;
+    overflow: visible;
+}
+
+.header-right {
+    position: static;
+}
+
+.notification-popup {
+    display: none;
+    position: absolute;
+    top: 85px;
+    right: 28px;
+    width: 350px;
+    max-width: calc(100vw - 24px);
+    max-height: 420px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e0e5ed;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+    color: #1d2c55;
+    z-index: 3000;
+}
+
+.notification-popup.show {
+    display: block;
+}
+
+.notification-popup h3 {
+    margin: 0;
+    padding: 16px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #1d2c55;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.notification-item {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-bottom: 1px solid #eeeeee;
+    background: white;
+    color: #1d2c55;
+    text-align: left;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: #f1f5fb;
+}
+
+.notification-item.unread {
+    background: #edf4ff;
+}
+
+.notification-item p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notification-item small {
+    color: #888;
+    font-size: 11px;
+}
+
+.notification-empty {
+    padding: 22px 15px;
+    color: #777;
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 500px) {
+    .notification-popup {
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+}
+
+
+
+/* PROFILE DROPDOWN */
+.profile-menu-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.header-profile:hover {
+    opacity: 0.9;
+}
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 15px);
+    right: 0;
+    width: 180px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.18);
+    padding: 7px;
+    z-index: 4000;
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 7px;
+    color: #203f78;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.profile-dropdown-item:hover {
+    background: #edf3fc;
+}
+
+.profile-dropdown-item.logout-item {
+    color: #dc3545;
+}
+
+.profile-dropdown-item.logout-item:hover {
+    background: #fff0f0;
+}
+
+.menu-icon img {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    display: block;
+}
+
+.category-icon {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-right: 10px;
+}
+
+@media (max-width: 600px) {
+    .categories .category {
+        white-space: normal;
+        font-size: 13px;
+        line-height: 1.4;
+        padding: 12px;
+        min-height: 78px;
+        overflow: visible;
+    }
+
+    .category-icon {
+        width: 34px;
+        height: 34px;
+        margin-right: 6px;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================
+     HEADER
+===================================== -->
+<header class="top-header">
+
+    <a href="{{ url_for('home') }}" class="header-logo-link">
+        <img
+            src="{{ url_for('static', filename='images/logo_header.png') }}"
+            class="header-logo"
+            alt="Lost N Found UIB"
+        >
+    </a>
+
+    <div class="header-search-wrapper">
+    <span class="search-icon">⌕</span>
+
+    <input
+        type="text"
+        class="header-search"
+        placeholder="Cari barang atau laporan..."
+    >
+</div>
+
+    <div class="header-right">
+
+    <!-- TOMBOL NOTIFIKASI -->
+    <button class="notification-button" id="notificationButton"
+            type="button" aria-label="Notifikasi">
+        <span>🔔</span>
+        <span class="notification-badge" id="notificationBadge"
+              style="display:none;">0</span>
+    </button>
+
+
+<div class="notification-popup" id="notificationPopup">
+    <h3>Notifikasi</h3>
+
+    <div id="notificationList">
+        <div class="notification-empty">
+            Memuat notifikasi...
+        </div>
+    </div>
+</div>
+
+
+    <!-- FOTO PROFIL DAN NAMA -->
+    
+<div class="profile-menu-wrapper">
+
+    <button
+        type="button"
+        class="header-profile"
+        id="profileMenuButton"
+        aria-expanded="false"
+    >
+        <img
+            src="{% if current_avatar and current_avatar.startswith('http') %}{{ current_avatar }}{% else %}{{ url_for('static', filename='images/' ~ (current_avatar or 'avatar1.png')) }}{% endif %}"
+            class="header-avatar"
+            alt="Avatar"
+        >
+
+        <b>{{ username }}</b>
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+        <a href="{{ url_for('profil') }}" class="profile-dropdown-item">
+            <span>👤</span>
+            Profil Saya
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="profile-dropdown-item logout-item">
+            <span>↪</span>
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+</div>
+
+</header>
+
+<!-- =====================================
+     LAYOUT UTAMA
+===================================== -->
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            ☰
+        </button>
+
+        
+        <nav class="sidebar-menu">
+
+            <!-- BERANDA -->
+            <a href="{{ url_for('home') }}" class="menu-item active">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/home_icon.png') }}" alt="Beranda">
+                </span>
+                <span class="menu-text">Beranda</span>
+            </a>
+
+            <!-- RIWAYAT -->
+            <a href="{{ url_for('riwayat') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/riwayat_icon.png') }}" alt="Riwayat">
+                </span>
+                <span class="menu-text">Riwayat</span>
+            </a>
+
+            <!-- PESAN -->
+            <a href="{{ url_for('pesan') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/pesan_icon.png') }}" alt="Pesan">
+                </span>
+                <span class="menu-text">Pesan</span>
+            </a>
+
+            <!-- PROFIL -->
+            <a href="{{ url_for('profil') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/profil_icon.png') }}" alt="Profil">
+                </span>
+                <span class="menu-text">Profil</span>
+            </a>
+
+            <!-- BUAT LAPORAN -->
+            <a href="{{ url_for('buat_laporan') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/buat_laporan_icon.png') }}" alt="Buat Laporan">
+                </span>
+                <span class="menu-text">Buat Laporan</span>
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="menu-item">
+                <span class="menu-icon">
+                    <img src="{{ url_for('static', filename='images/keluar_icon.png') }}" alt="Logout">
+                </span>
+                <span class="menu-text">Log Out</span>
+            </a>
+        </div>
+
+
+    </div>
+
+    <!-- KONTEN BERANDA -->
+    <div class="container">
+
+        <div class="page-heading">
+            <h1>Beranda</h1>
+            <p>Laporan atau temuan barang di lingkungan kampus UIB.</p>
+        </div>
+
+        <!-- KATEGORI -->
+        <div class="categories">
+
+            <a href="{{ url_for('home', kategori='kehilangan') }}"
+            class="category lost">
+
+                <img
+                    src="{{ url_for('static', filename='images/kehilangan_icon.png') }}"
+                    class="category-icon"
+                    alt="Ikon Kehilangan"
+                >
+
+                Laporan Kehilangan
+            </a>
+
+            <a href="{{ url_for('home', kategori='penemuan') }}"
+            class="category found">
+
+                <img
+                    src="{{ url_for('static', filename='images/penemuan_icon.png') }}"
+                    class="category-icon"
+                    alt="Ikon Penemuan"
+                >
+
+                Laporan Penemuan
+            </a>
+
+        </div>
+
+        <!-- JUDUL DAFTAR LAPORAN -->
+        <div class="section-title">
+
+            <h2>
+                {% if kategori %}
+                    Laporan {{ kategori|capitalize }}
+                {% else %}
+                    Laporan Terbaru
+                {% endif %}
+            </h2>
+
+            <a href="{{ url_for('semua_laporan') }}">
+                Lihat Semua ❯
+            </a>
+
+        </div>
+
+        <!-- DAFTAR LAPORAN -->
+        <div class="reports">
+
+            {% for report in reports %}
+
+            <div class="report-card"
+                 role="button"
+                 tabindex="0"
+                 onclick="openReport(this)"
+                 onkeydown="if(event.key === 'Enter') openReport(this)"
+                 data-user-id="{{ report.user_id }}"
+                 data-report-id="{{ report.id }}"
+
+                 data-username="{{ (report.profiles.username if report.profiles else 'Pengguna')|title }}"
+                 data-avatar="{{ report.profiles.avatar_url if report.profiles and report.profiles.avatar_url else 'avatar1.png' }}"
+                 data-npm="{{ report.profiles.npm if report.profiles else '-' }}"
+                 data-category="{{ report.category }}"
+                 data-item="{{ report.item_name }}"
+                 data-location="{{ report.location }}"
+                 data-description="{{ report.description }}"
+                 data-image="{{ report.image_url or '' }}"
+                 data-status="{{ report.status }}"
+                 data-date="{{ report.created_at }}">
+
+                <!-- IDENTITAS PEMILIK LAPORAN -->
+                <div class="report-top">
+
+                    <img
+                        class="report-avatar"
+                        src="{% if report.profiles and report.profiles.avatar_url and report.profiles.avatar_url.startswith('http') %}{{ report.profiles.avatar_url }}{% else %}{{ url_for('static', filename='images/' ~ (report.profiles.avatar_url if report.profiles and report.profiles.avatar_url else 'avatar1.png')) }}{% endif %}"
+                        alt="Foto Profil"
+                    >
+
+                    <div class="report-user-info">
+
+                        <div class="report-user">
+                            {{ (report.profiles.username if report.profiles else 'Pengguna')|title }}
+                            <span>| {{ report.profiles.npm if report.profiles else '-' }}</span>
+                        </div>
+
+                        <div class="report-meta">
+
+                            <span class="report-category {{ 'lost' if report.category == 'kehilangan' else 'found' }}">
+                                {% if report.category == 'kehilangan' %}
+                                    <img src="{{ url_for('static', filename='images/icon_cari.png') }}" alt="">
+                                    Kehilangan
+                                {% else %}
+                                    <img src="{{ url_for('static', filename='images/icon_nemu.png') }}" alt="">
+                                    Penemuan
+                                {% endif %}
+                            </span>
+
+                            <span class="report-time" data-time="{{ report.created_at }}">
+                                Memuat waktu...
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FOTO DAN DESKRIPSI BARANG -->
+                <div class="report-content">
+
+                    {% if report.image_url %}
+
+                        <img src="{{ report.image_url }}" alt="Foto barang">
+
+                    {% else %}
+
+                        <div class="report-no-image">
+                            📦
+                        </div>
+
+                    {% endif %}
+
+                    <div class="report-description">
+
+                        <b>{{ report.item_name }}</b>
+
+                        <p>{{ report.description }}</p>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            {% else %}
+
+            <div class="empty">
+                Belum ada laporan barang.
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     POPUP DETAIL LAPORAN
+===================================== -->
+
+<div id="reportModal" class="modal">
+
+    <div class="modal-content">
+
+        <button class="close-modal" onclick="closeReport()">
+            &times;
+        </button>
+
+        <h2>Detail Laporan</h2>
+
+        <!-- PANEL 1: INFORMASI PELAPOR -->
+        <div class="detail-panel reporter-panel">
+
+            <div class="reporter-left">
+
+                <img id="modalAvatar" src="" alt="Foto Profil">
+
+                <div class="reporter-identity">
+                    <h3 id="modalUsername"></h3>
+                    <span id="modalNpm"></span>
+                </div>
+
+            </div>
+
+            <div class="reporter-right">
+                <span id="modalCategory"></span>
+                <small id="modalDate"></small>
+            </div>
+
+        </div>
+
+       <div class="detail-panel">
+
+        <h3>Foto Barang</h3>
+
+        <div class="photo-frame">
+            <img
+                id="modalImage"
+                src=""
+                alt="Foto barang"
+            >
+        </div>
+
+    </div>
+
+        <!-- PANEL 3: DETAIL BARANG -->
+        <div class="detail-panel">
+
+            <h3>Nama Barang</h3>
+            <p id="modalItem"></p>
+
+            <h3>Deskripsi</h3>
+            <p id="modalDescription"></p>
+
+            <h3>Lokasi</h3>
+            <p id="modalLocation"></p>
+
+        </div>
+        <button class="back-modal" onclick="contactReportOwner()">
+            Hubungi
+        </button>
+
+    </div>
+
+</div>
+<!-- =====================================
+     JAVASCRIPT
+===================================== -->
+<script>
+
+    // BUKA DAN TUTUP SIDEBAR
+    function toggleSidebar() {
+        document.getElementById("sidebar")
+            .classList.toggle("open");
+    }
+
+    // BUKA POPUP DETAIL LAPORAN
+    let selectedReportUserId = null;
+    let selectedReportId = null;
+// HUBUNGI PEMILIK LAPORAN
+function contactReportOwner() {
+
+    if (!selectedReportUserId || !selectedReportId) {
+        alert("Data laporan atau pemilik tidak ditemukan.");
+        return;
+    }
+
+    window.location.href =
+        `/pesan?user_id=${selectedReportUserId}&report_id=${selectedReportId}`;
+}
+
+    function openReport(card) {
+
+        const data = card.dataset;
+        selectedReportUserId = data.userId;
+        selectedReportId = data.reportId;
+
+        const avatar = data.avatar;
+
+        const modalAvatar = document.getElementById("modalAvatar");
+
+        if (avatar && avatar.startsWith("http")) {
+            modalAvatar.src = avatar;
+        } else if (avatar) {
+            modalAvatar.src = "/static/images/" + avatar;
+        } else {
+            modalAvatar.src = "/static/images/avatar1.png";
+        }
+
+        document.getElementById("modalUsername").textContent =
+            data.username;
+
+        document.getElementById("modalNpm").textContent =
+            "NPM: " + data.npm;
+
+        const category = document.getElementById("modalCategory");
+
+        category.textContent =
+            data.category === "kehilangan"
+            ? "⌕ Kehilangan"
+            : "📍 Penemuan";
+
+        category.className = "report-category " +
+            (data.category === "kehilangan" ? "lost" : "found");
+
+        // TAMPILKAN WAKTU UPLOAD
+        const uploadDate = new Date(data.date);
+
+        document.getElementById("modalDate").textContent =
+            "◷ " + uploadDate.toLocaleString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        document.getElementById("modalItem").textContent =
+            data.item;
+
+        document.getElementById("modalLocation").textContent =
+            data.location;
+
+        document.getElementById("modalDescription").textContent =
+            data.description;
+
+
+        const image = document.getElementById("modalImage");
+
+        if (data.image) {
+            image.src = data.image;
+            image.style.display = "block";
+        } else {
+            image.style.display = "none";
+        }
+
+        document.getElementById("reportModal")
+            .classList.add("show");
+    }
+
+    // BUKA POPUP LAPORAN DARI NOTIFIKASI RIWAYAT
+    const params = new URLSearchParams(window.location.search);
+    const reportIdFromNotification = params.get("report_id");
+
+    if (reportIdFromNotification) {
+        const reportCard = Array.from(
+            document.querySelectorAll(".report-card")
+        ).find(card => card.dataset.reportId === reportIdFromNotification);
+
+        if (reportCard) {
+            openReport(reportCard);
+        } else {
+            alert("Laporan tidak ditemukan di daftar Beranda.");
+        }
+
+        // Bersihkan parameter URL
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+    }
+
+    // TUTUP POPUP
+    function closeReport() {
+        document.getElementById("reportModal")
+            .classList.remove("show");
+    }
+
+    // TUTUP POPUP
+    function closeReport() {
+        document.getElementById("reportModal")
+            .classList.remove("show");
+    }
+
+    // TUTUP POPUP DENGAN KLIK DI LUAR
+    document.getElementById("reportModal").addEventListener("click", function(event) {
+        if (event.target === this) closeReport();
+    });
+
+    // ANIMASI DAN FILTER KATEGORI
+    const categories = document.querySelector(".categories");
+    const categoryLost = document.querySelector(".categories .lost");
+    const categoryFound = document.querySelector(".categories .found");
+    const reportCards = document.querySelectorAll(".report-card");
+    const sectionHeading = document.querySelector(".section-title h2");
+   
+    let selectedCategory = null;
+
+    // FITUR PENCARIAN LAPORAN
+    const searchInput = document.querySelector(".header-search");
+
+    searchInput.addEventListener("input", function() {
+        filterReports(selectedCategory);
+    });
+
+    function filterReports(category) {
+        const searchInput = document.querySelector(".header-search");
+        const searchText = searchInput.value.toLowerCase().trim();
+
+        reportCards.forEach(card => {
+            const matchesCategory =
+                !category || card.dataset.category === category;
+
+            const searchableText = [
+                card.dataset.item,
+                card.dataset.description,
+                card.dataset.location,
+                card.dataset.username,
+                card.dataset.npm
+            ].join(" ").toLowerCase();
+
+            const matchesSearch = searchableText.includes(searchText);
+
+            card.style.display =
+                matchesCategory && matchesSearch ? "block" : "none";
+        });
+
+        sectionHeading.textContent = category
+            ? "Laporan " + (category === "kehilangan" ? "Kehilangan" : "Penemuan")
+            : "Laporan Terbaru";
+    }
+
+    function selectCategory(category) {
+
+        if (selectedCategory === category) {
+            selectedCategory = null;
+
+            categories.classList.remove(
+                "show-lost",
+                "show-found"
+            );
+
+        } else {
+            selectedCategory = category;
+
+            categories.classList.remove(
+                "show-lost",
+                "show-found"
+            );
+
+            categories.classList.add(
+                category === "kehilangan"
+                    ? "show-lost"
+                    : "show-found"
+            );
+        }
+
+        filterReports(selectedCategory);
+    }
+
+    // KLIK KOTAK BIRU
+    categoryLost.addEventListener("click", function(event) {
+        event.preventDefault();
+        selectCategory("kehilangan");
+    });
+
+    // KLIK KOTAK KUNING
+    categoryFound.addEventListener("click", function(event) {
+        event.preventDefault();
+        selectCategory("penemuan");
+    });
+
+
+// FORMAT WAKTU UPLOAD LAPORAN
+document.querySelectorAll(".report-time").forEach(element => {
+
+    const uploadDate = new Date(element.dataset.time);
+    const now = new Date();
+
+    if (isNaN(uploadDate.getTime())) {
+        element.textContent = "";
+        return;
+    }
+
+    const seconds = Math.floor((now - uploadDate) / 1000);
+
+    let text = "";
+
+    if (seconds < 60) {
+        text = "Baru saja";
+    } else if (seconds < 3600) {
+        text = Math.floor(seconds / 60) + " menit lalu";
+    } else if (seconds < 86400) {
+        text = Math.floor(seconds / 3600) + " jam lalu";
+    } else {
+        text = Math.floor(seconds / 86400) + " hari lalu";
+    }
+
+    element.textContent = "◷ " + text;
+});
+
+
+
+// =====================================
+// SISTEM NOTIFIKASI
+// =====================================
+
+const notificationButton =
+    document.getElementById("notificationButton");
+
+const notificationBadge =
+    document.getElementById("notificationBadge");
+
+const notificationPopup =
+    document.getElementById("notificationPopup");
+
+const notificationList =
+    document.getElementById("notificationList");
+
+
+// AMBIL NOTIFIKASI DARI DATABASE
+async function loadNotifications() {
+
+    try {
+        const response = await fetch("/api/notifikasi");
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error("Gagal mengambil notifikasi");
+        }
+
+        // Tampilkan jumlah belum dibaca
+        if (data.unread_count > 0) {
+            notificationBadge.textContent =
+                data.unread_count > 99 ? "99+" : data.unread_count;
+
+            notificationBadge.style.display = "block";
+        } else {
+            notificationBadge.style.display = "none";
+        }
+
+        // Kosongkan daftar sebelumnya
+        notificationList.replaceChildren();
+
+        if (data.notifications.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "notification-empty";
+            empty.textContent = "Belum ada notifikasi.";
+
+            notificationList.appendChild(empty);
+            return;
+        }
+
+        // Tampilkan setiap notifikasi
+        data.notifications.forEach(notif => {
+
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "notification-item";
+
+            if (!notif.is_read) {
+                item.classList.add("unread");
+            }
+
+            const message = document.createElement("p");
+            message.textContent = notif.message;
+
+            const date = document.createElement("small");
+            date.textContent = new Date(
+                notif.created_at
+            ).toLocaleString("id-ID");
+
+            item.appendChild(message);
+            item.appendChild(date);
+
+            
+            item.addEventListener("click", async () => {
+
+                try {
+
+                    // Tandai sudah dibaca jika sebelumnya belum dibaca
+                    if (!notif.is_read) {
+
+                        const result = await fetch(
+                            `/api/notifikasi/${notif.id}/baca`,
+                            { method: "POST" }
+                        );
+
+                        if (!result.ok) {
+                            throw new Error("Gagal menandai notifikasi.");
+                        }
+
+                        notif.is_read = true;
+                    }
+
+                    // Tutup popup notifikasi
+                    notificationPopup.classList.remove("show");
+
+                    // NOTIFIKASI CHAT
+                    if (
+                        notif.type === "first_response" ||
+                        notif.type === "new_message"
+                    ) {
+
+                        if (!notif.sender_id) {
+                            alert("Data pengirim tidak ditemukan.");
+                            return;
+                        }
+
+                        window.location.href =
+                            `/pesan?user_id=${notif.sender_id}`;
+
+                        return;
+                    }
+
+                    // NOTIFIKASI LAPORAN BARU
+                    if (notif.type === "new_report") {
+
+                        if (!notif.report_id) {
+                            alert("Data laporan tidak ditemukan.");
+                            return;
+                        }
+
+                        
+                        const reportCard = document.querySelector(
+                            `.report-card[data-report-id="${notif.report_id}"]`
+                        );
+
+                        if (reportCard) {
+                            closeReport();
+                            openReport(reportCard);
+                        } else {
+                            alert("Laporan tidak ditemukan di daftar Beranda.");
+                        }
+
+                        return;
+                    }
+
+                    loadNotifications();
+
+                } catch (error) {
+
+                    console.error("ERROR KLIK NOTIFIKASI:", error);
+                    alert("Notifikasi gagal dibuka.");
+
+                }
+
+            });
+
+
+            notificationList.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("ERROR NOTIFIKASI:", error);
+    }
+}
+
+
+// KLIK LONCENG UNTUK MEMBUKA POPUP
+notificationButton.addEventListener("click", () => {
+
+    notificationPopup.classList.toggle("show");
+
+    if (notificationPopup.classList.contains("show")) {
+        loadNotifications();
+    }
+
+});
+
+
+// TUTUP POPUP JIKA KLIK DI LUAR
+document.addEventListener("click", (event) => {
+
+    if (
+        !notificationPopup.contains(event.target) &&
+        !notificationButton.contains(event.target)
+    ) {
+        notificationPopup.classList.remove("show");
+    }
+
+});
+
+
+// AMBIL JUMLAH NOTIFIKASI SAAT BERANDA DIBUKA
+loadNotifications();
+
+// Perbarui jumlah notifikasi secara berkala
+setInterval(loadNotifications, 15000);
+
+
+
+
+
+// PROFILE DROPDOWN
+const profileMenuButton =
+    document.getElementById("profileMenuButton");
+
+const profileDropdown =
+    document.getElementById("profileDropdown");
+
+profileMenuButton.addEventListener("click", function(event) {
+    event.stopPropagation();
+
+    profileDropdown.classList.toggle("show");
+
+    profileMenuButton.setAttribute(
+        "aria-expanded",
+        profileDropdown.classList.contains("show")
+    );
+});
+
+// Tutup jika klik di luar menu
+document.addEventListener("click", function(event) {
+    if (
+        !profileDropdown.contains(event.target) &&
+        !profileMenuButton.contains(event.target)
+    ) {
+        profileDropdown.classList.remove("show");
+        profileMenuButton.setAttribute("aria-expanded", "false");
+    }
+});
+
+</script>
+
+</body>
+</html>

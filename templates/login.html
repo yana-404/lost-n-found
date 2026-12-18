@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Lost N Found</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+    <div class="login-wrapper">
+
+        <!-- HEADER -->
+        <header class="login-header">
+            <img
+                src="{{ url_for('static', filename='images/logo_header.png') }}"
+                alt="UIB Lost N Found"
+            >
+        </header>
+
+        <!-- BACKGROUND DAN FORM -->
+        <main class="login-background">
+
+            <div class="login-card">
+
+                <h2>Login</h2>
+
+                {% with messages = get_flashed_messages() %}
+                    {% for message in messages %}
+                        <p class="login-flash">{{ message }}</p>
+                    {% endfor %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('login') }}">
+
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            name="npm"
+                            placeholder="NPM"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="PASSWORD"
+                            required
+                        >
+                    </div>
+
+                    <p class="register-link">
+                        Belum Punya Akun?
+                        <a href="{{ url_for('register') }}">
+                            Register di Sini
+                        </a>
+                    </p>
+
+                    <button type="submit">
+                        Login
+                    </button>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan - Lost N Found</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1d2c55;
+        }
+
+        .chat-container {
+            max-width: 900px;
+            height: 90vh;
+            margin: 5vh auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: #1d2c55;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-button {
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #dce6f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #888;
+        }
+
+        .chat-footer {
+            padding: 15px;
+            border-top: 1px solid #e5e8ef;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #dce1eb;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .chat-footer button {
+            border: none;
+            background: #1d2c55;
+            color: white;
+            padding: 0 22px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="chat-header">
+        <a href="{{ url_for('pesan') }}" class="back-button">←</a>
+
+        <div class="user-avatar">👤</div>
+
+        <div>
+            <h3>{{ other_user.username }}</h3>
+            <small>NPM: {{ other_user.npm }}</small>
+        </div>
+    </div>
+
+    <div class="chat-body">
+        <p>Belum ada pesan. Mulai percakapan di sini!</p>
+    </div>
+
+    <div class="chat-footer">
+        <input type="text" placeholder="Ketik pesan..." disabled>
+        <button disabled>Kirim</button>
+    </div>
+
+</div>
+
+</body>
+</html>
