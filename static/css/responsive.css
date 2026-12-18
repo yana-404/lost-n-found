@@ -1,9 +1,14 @@
 
 /* =====================================
-   LOST N FOUND - RESPONSIVE GLOBAL
+   LOST N FOUND - RESPONSIVE STYLES
 ===================================== */
 
-/* Pengaturan dasar semua halaman */
+
+/* =====================================
+   #RESPONSIVE-GLOBAL
+   Pengaturan dasar semua halaman
+===================================== */
+
 * {
     box-sizing: border-box;
 }
@@ -32,8 +37,10 @@ button {
     max-width: 100%;
 }
 
+
 /* =====================================
-   TABLET
+   #RESPONSIVE-TABLET
+   Ukuran layar maksimal 1024px
 ===================================== */
 
 @media screen and (max-width: 1024px) {
@@ -44,8 +51,10 @@ button {
 
 }
 
+
 /* =====================================
-   MOBILE / HP
+   #RESPONSIVE-MOBILE
+   Ukuran layar maksimal 768px
 ===================================== */
 
 @media screen and (max-width: 768px) {
@@ -70,12 +79,13 @@ button {
         cursor: pointer;
     }
 
-    
 }
 
-/* =================================
-   RESPONSIVE FILTER RIWAYAT
-================================= */
+
+/* =====================================
+   #RESPONSIVE-RIWAYAT
+   Filter halaman riwayat
+===================================== */
 
 @media screen and (max-width: 700px) {
 

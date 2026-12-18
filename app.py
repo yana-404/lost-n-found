@@ -167,7 +167,7 @@ def register():
                 "password_hash": password_hash
             }).execute()
 
-            flash("Pendaftaran berhasil! Silakan login.")
+            flash("Pendaftaran berhasil! Silakan login.", "success")
 
             return redirect(url_for("login"))
 

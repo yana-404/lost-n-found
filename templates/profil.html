@@ -492,6 +492,13 @@
             font-size: 17px;
         }
 
+        .field-icon img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            display: block;
+        }
+
         .save-button {
             margin-top: 25px;
             padding: 11px 35px;
@@ -754,7 +761,9 @@
                             maxlength="50"
                             required
                         >
-                        <span class="field-icon">♟</span>
+                        <span class="field-icon">
+                            <img src="{{ url_for('static', filename='images/icon_orang.png') }}" alt="">
+                        </span>
                     </div>
                 </div>
 
@@ -768,7 +777,9 @@
                             value="{{ user.phone or '' }}"
                             placeholder="Masukkan nomor telepon"
                         >
-                        <span class="field-icon">☎</span>
+                        <span class="field-icon">
+                            <img src="{{ url_for('static', filename='images/icon_telpon.png') }}" alt="">
+                        </span>
                     </div>
                 </div>
 
@@ -784,7 +795,9 @@
                             maxlength="20"
                             required
                         >
-                        <span class="field-icon">▣</span>
+                        <span class="field-icon">
+                            <img src="{{ url_for('static', filename='images/icon_card.png') }}" alt="">
+                        </span>
                     </div>
                 </div>
 
@@ -799,7 +812,9 @@
                             value="{{ user.email or '' }}"
                             placeholder="Masukkan email"
                         >
-                        <span class="field-icon">✉</span>
+                        <span class="field-icon">
+                            <img src="{{ url_for('static', filename='images/icon_surat.png') }}" alt="">
+                        </span>
                     </div>
                 </div>
 

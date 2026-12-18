@@ -445,11 +445,25 @@
             background: #eaf0fa;
         }
 
-        #modalImage {
+       #modalImage {
             display: block;
             width: 100%;
             max-height: 320px;
-            object-fit: contain;
+            object-fit: cover;
+            border-radius: 16px !important;
+            overflow: hidden;
+            clip-path: inset(0 round 16px);
+        }
+
+        .photo-frame {
+            width: 100%;
+            max-width: 310px;
+            max-height: 320px;
+            margin: 10px auto;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #eaf0fa;
+            clip-path: inset(0 round 16px);
         }
 
         .detail-panel {
